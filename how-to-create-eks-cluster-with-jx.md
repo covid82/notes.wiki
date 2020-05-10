@@ -8,7 +8,3 @@ jx create cluster eks --cluster-name    eks-cluster-2 \
                       --nodes-max       2 \
                       --node-type       t2.medium
 ```
-
-```
-jx delete cluster eks --cluster-name    eks-cluster
-```
