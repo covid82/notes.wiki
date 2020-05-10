@@ -1,4 +1,4 @@
-# Create a cluster:
+## Create a cluster:
 ```
 jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
@@ -8,7 +8,7 @@ jx create cluster eks --cluster-name    eks-cluster \
                       --nodes-max       2 \
                       --node-type       t2.medium
 ```
-# Create a simple spring boot application:
+## Create a simple spring boot application:
 ```
 jx create spring -d web -d actuator
 ```
