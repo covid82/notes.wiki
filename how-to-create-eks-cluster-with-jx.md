@@ -10,5 +10,9 @@ jx create cluster eks --cluster-name    eks-cluster \
 ```
 ## Create a simple spring boot application:
 ```
+Try this flag:
+```
+--zones eu-west-1a,eu-west-1b
+```
 jx create spring -d web -d actuator
 ```
