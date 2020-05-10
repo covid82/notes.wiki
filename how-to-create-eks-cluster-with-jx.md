@@ -1,5 +1,5 @@
 ```
-jx create cluster eks --cluster-name    eks-cluster \
+jx create cluster eks --cluster-name    eks-cluster-2 \
                       --domain          covid82.org \
                       --zones           eu-west-1 \
                       --docker-registry 489683348645.dkr.ecr.eu-west-1.amazonaws.com \
