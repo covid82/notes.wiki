@@ -14,5 +14,5 @@ Try this flag:
 ```
 ## Create a simple spring boot application:
 ```
-jx create spring -d web -d actuator
+jx create project
 ```
