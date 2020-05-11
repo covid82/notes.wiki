@@ -15,7 +15,7 @@ git version
 #### Install jx:
 ```
 curl -L https://github.com/jenkins-x/jx/releases/download/v2.1.31/jx-linux-amd64.tar.gz | tar xzv 
-sudo mv jx /usr/local/bin
+sudo mv jx /usr/bin
 ```
 #### Check that jx command is installed by running:
 ```
