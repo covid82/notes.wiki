@@ -1,7 +1,7 @@
 ### AWS Instance
 * Create a new EC2 instance:
-** type: t2.micro;
-** image: 'Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07';
+  * **type**: t2.micro;
+  * **image**: Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07;
 * Login to the created instance;
 * Configure aws cli:
 ```
