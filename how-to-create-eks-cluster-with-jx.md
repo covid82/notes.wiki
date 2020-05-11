@@ -1,33 +1,34 @@
 #### Create a new AWS t2.micro instance with image 'Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07'
-#### Attach EKS role to the create instance;
-#### Login to the created instance;
-#### Configure aws cli:
+* Attach EKS role to the create instance;
+* Login to the created instance;
+* Configure aws cli:
 ```
 aws configure
 ```
-#### Update repo:
+* Update repo:
 ```
 sudo yum update -y
 ```
-#### Install Git:
+#### Git
+* Install Git:
 ```
 sudo yum install git -y
 ```
-#### Verify Git installation:
+* Verify installation:
 ```
 git version
 ```
-#### Install jx:
+#### JX
+* Install jx:
 ```
 curl -L https://github.com/jenkins-x/jx/releases/download/v2.1.31/jx-linux-amd64.tar.gz | tar xzv 
 sudo mv jx /usr/bin
 ```
-#### Check that jx command is installed by running:
+* Verify installation:
 ```
 jx --version
 ```
-The command should return version **2.1.31**;
-#### Create EKS cluster:
+* Provision EKS cluster: (without installing JX for now):
 ```
 jx create cluster eks --skip-installation
 ```
