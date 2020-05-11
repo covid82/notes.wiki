@@ -34,6 +34,24 @@ jx --version
 ```
 jx create cluster eks --skip-installation
 ```
+* Fork JX Boot Config repo:
+```
+https://github.com/jenkins-x/jenkins-x-boot-config
+```
+* Clone the forked environment project:
+```
+git clone https://github.com/covid82/jenkins-x-boot-config.git environment-cluster-dev
+```
+* Change to the repo dir:
+```
+cd environment-cluster-dev
+```
+* Run jx boot:
+```
+jx boot
+```
+
+
 
 
 
