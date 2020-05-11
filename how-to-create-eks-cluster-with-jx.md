@@ -1,28 +1,28 @@
-## Create a new AWS t2.micro instance with image 'Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07'
-## Login to the created instance;
-## Update repo:
+#### Create a new AWS t2.micro instance with image 'Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07'
+#### Login to the created instance;
+#### Update repo:
 ```
 sudo yum update -y
 ```
-## Install Git:
+#### Install Git:
 ```
 sudo yum install git -y
 ```
-## Verify Git installation:
+#### Verify Git installation:
 ```
 git version
 ```
-## Install jx:
+#### Install jx:
 ```
 curl -L https://github.com/jenkins-x/jx/releases/download/v2.1.31/jx-linux-amd64.tar.gz | tar xzv 
 sudo mv jx /usr/local/bin
 ```
-## Check that jx command is installed by running:
+#### Check that jx command is installed by running:
 ```
 jx --version
 ```
 The command should return version **2.1.31**;
-## Create EKS cluster:
+#### Create EKS cluster:
 ```
 jx create cluster eks --skip-installation
 ```
@@ -30,7 +30,7 @@ jx create cluster eks --skip-installation
 
 
 
-## Create a cluster:
+#### Create a cluster:
 ```
 jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
@@ -41,7 +41,7 @@ jx create cluster eks --cluster-name    eks-cluster \
                       --nodes-max       2 \
                       --node-type       t2.medium
 ```
-## Create a simple spring boot application:
+#### Create a simple spring boot application:
 ```
 jx create project
 ```
