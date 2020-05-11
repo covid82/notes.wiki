@@ -29,7 +29,7 @@ jx --version
 The command should return version **2.1.31**;
 #### Create EKS cluster:
 ```
-sudo jx create cluster eks --skip-installation
+jx create cluster eks --skip-installation
 ```
 
 
