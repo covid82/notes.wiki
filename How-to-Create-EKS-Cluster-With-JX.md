@@ -130,6 +130,6 @@ jx create project
 
 ```
 ? Please enter the name you wish to use with git:  covid82
-? Please enter the email address you wish to use with git:  covid82@gmail.com
+? Please enter the email address you wish to use with git:  [email]
 ? github.com username: covid82
 ```
