@@ -1,65 +1,96 @@
-### AWS Instance
+### Create AWS instance and install basic software
 * Create a new EC2 instance:
   * **type**: t2.micro;
   * **image**: Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07;
+
 * Login to the created instance;
-* Configure aws cli:
-```
-aws configure
-```
-* Update repo:
-```
-sudo yum update -y
-```
 
-* Install Java 11:
-```
-sudo amazon-linux-extras install java-openjdk11
-java --version
-```
+* Update yum repo:
+  ```
+  sudo yum update -y
+  ```
 
-* Create ~/bin and add it to PATH:
-```
-mkdir -p $HOME/bin
-echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
-```
+* Create '~/bin' directory and add it to PATH:
+  ```
+  mkdir -p $HOME/bin
+  echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
+  ```
 
-* Install kubectl:
-```
-curl -o kubectl https://amazon-eks.s3.us-west-2.amazonaws.com/1.16.8/2020-04-16/bin/linux/amd64/kubectl
-chmod +x ./kubectl
-mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$PATH:$HOME/bin
-kubectl version --short --client
-```
+* AWS CLI
+  * Install:
+    ```
+    aws configure
+    ```
 
-* Install aws-iam-authenticator:
-```
-curl -o aws-iam-authenticator https://amazon-eks.s3.us-west-2.amazonaws.com/1.16.8/2020-04-16/bin/linux/amd64/aws-iam-authenticator
-chmod +x ./aws-iam-authenticator
-mkdir -p $HOME/bin && cp ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator && export PATH=$PATH:$HOME/bin
-aws-iam-authenticator help
-```
-### Git
-* Install Git:
-```
-sudo yum install git -y
-```
-* Verify installation:
-```
-git version
-```
-### JX
-* Install jx:
-```
-curl -L https://github.com/jenkins-x/jx/releases/download/v2.1.31/jx-linux-amd64.tar.gz | tar xzv 
-sudo mv jx /usr/bin
-```
-* Verify installation:
-```
-jx --version
-```
+* Java 11:
+  * Install:
+    ```
+    sudo amazon-linux-extras install java-openjdk11
+    ```
+  * Verify:
+    ```
+    java --version
+    ```
 
-* Create a cluster:
+* Kubectl
+  * Download binary distribution:
+    ```
+    curl -o kubectl https://amazon-eks.s3.us-west-2.amazonaws.com/1.16.8/2020-04-16/bin/linux/amd64/kubectl
+    ```
+  * Make the file executable:
+    ```
+    chmod +x ./kubectl
+    ```
+  * Copy the file to '~/bin':
+    ```
+    cp ./kubectl $HOME/bin/kubectl
+    ```
+  * Verify:
+    ```
+    kubectl version --short --client
+    ```
+
+* AWS-IAM-Authenticator:
+  * Copy binary distribution:
+    ```
+    curl -o aws-iam-authenticator https://amazon-eks.s3.us-west-2.amazonaws.com/1.16.8/2020-04-16/bin/linux/amd64/aws-iam-authenticator
+    ```
+  * Make the file executable:
+    ```
+    chmod +x ./aws-iam-authenticator
+    ```
+  * Copy the file to '~/bin':
+    ```
+    mkdir -p $HOME/bin && cp ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator && export PATH=$PATH:$HOME/bin
+    ```
+  * Verify:
+    ```
+    aws-iam-authenticator help
+    ```
+
+* Git
+  * Install:
+  ```
+  sudo yum install git -y
+  ```
+  * Verify:
+  ```
+  git version
+  ```
+
+* JX
+  * Install jx:
+    ```
+    curl -L https://github.com/jenkins-x/jx/releases/download/v2.1.31/jx-linux-amd64.tar.gz | tar xzv 
+    sudo mv jx /usr/bin
+    ```
+
+  * Verify installation:
+    ```
+    jx --version
+    ```
+
+### Create EKS cluster:
 ```
 jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
@@ -70,7 +101,7 @@ jx create cluster eks --cluster-name    eks-cluster \
                       --nodes-max       2 \
                       --node-type       t2.medium
 ```
-### Fixing ECR issue:
+#### Fixing ECR issue:
 * Verify that secret is configured incorrectly:
 ```
 kubectl get secret jenkins-docker-cfg -o yaml
@@ -92,7 +123,14 @@ echo '{ "credHelpers": { "489683348645.dkr.ecr.eu-west-1.amazonaws.com": "ecr-lo
 kubectl create secret generic jenkins-docker-cfg  --from-file=./config.json
 ```
 
-* Create a simple spring boot application:
+### Create a simple spring boot application:
 ```
 jx create project
+```
+
+```
+? Please enter the name you wish to use with git:  covid82
+? Please enter the email address you wish to use with git:  covid82@gmail.com
+? github.com username: covid82```
+
 ```
