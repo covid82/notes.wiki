@@ -11,6 +11,11 @@ aws configure
 ```
 sudo yum update -y
 ```
+* Install Java 11:
+```
+sudo amazon-linux-extras install java-openjdk11
+```
+
 * Create ~/bin and add it to PATH:
 ```
 mkdir -p $HOME/bin
