@@ -58,64 +58,41 @@ sudo mv jx /usr/bin
 ```
 jx --version
 ```
-* Provision EKS cluster: (without installing JX for now):
-```
-jx create cluster eks --skip-installation
-```
-* Fork JX Boot Config repo:
-```
-https://github.com/jenkins-x/jenkins-x-boot-config
-```
-* Clone the forked environment project:
-```
-git clone https://github.com/covid82/jenkins-x-boot-config.git env-cluster-dev
-```
-* Change to the repo dir:
-```
-cd env-cluster-dev
-```
-* Edit jx-requirements.yml:
-```
-cluster:
-  clusterName: "env-cluster-dev"
-  environmentGitOwner: "covid82"
-  provider: eks
-  zone: "eu-west-1"
-  registry: "489683348645.dkr.ecr.eu-west-1.amazonaws.com"
-...
-ingress:
-  domain: "covid82.org"
-...
-storage:
-  logs:
-    enabled: true
-  reports:
-    enabled: true
-  repository:
-    enabled: true
-```
-* Run jx boot:
-```
-jx boot
-```
 
-
-
-
-
-
-### Create a cluster:
+* Create a cluster:
 ```
 jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
-                      --zones eu-west-1a,eu-west-1b \
-                      --docker-registry 489683348645.dkr.ecr.eu-west-1.amazonaws.com \
+                      --zones           eu-west-1a,eu-west-1b \
+                      --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
                       --nodes           2 \
                       --nodes-min       2 \
                       --nodes-max       2 \
                       --node-type       t2.medium
 ```
-### Create a simple spring boot application:
+### Fixing ECR issue:
+* Verify that secret is configured incorrectly:
+```
+kubectl get secret jenkins-docker-cfg -o yaml
+>>> ...{"config.json":"xxx SOME HASH xxx=="}...
+```
+* Decode the cache:
+```
+echo 'xxx SOME HASH xxx==' | base64 --decode
+>>> {"credsStore": "ecr-login"}
+```
+* Delete incorrect secret
+```
+kubectl delete secret jenkins-docker-cfg
+```
+
+* Create correct secret:
+```
+echo '{ "credHelpers": { "489683348645.dkr.ecr.eu-west-1.amazonaws.com": "ecr-login" } }' >> config.json
+kubectl create secret generic jenkins-docker-cfg  --from-file=./config.json
+```
+
+* Create a simple spring boot application:
 ```
 jx create project
 ```
