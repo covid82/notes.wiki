@@ -40,11 +40,31 @@ https://github.com/jenkins-x/jenkins-x-boot-config
 ```
 * Clone the forked environment project:
 ```
-git clone https://github.com/covid82/jenkins-x-boot-config.git environment-cluster-dev
+git clone https://github.com/covid82/jenkins-x-boot-config.git env-cluster-dev
 ```
 * Change to the repo dir:
 ```
-cd environment-cluster-dev
+cd env-cluster-dev
+```
+* Edit jx-requirements.yml:
+```
+cluster:
+  clusterName: "env-cluster-dev"
+  environmentGitOwner: "covid82"
+  provider: eks
+  zone: "eu-west-1"
+  registry: "489683348645.dkr.ecr.eu-west-1.amazonaws.com"
+...
+ingress:
+  domain: "covid82.org"
+...
+storage:
+  logs:
+    enabled: true
+  reports:
+    enabled: true
+  repository:
+    enabled: true
 ```
 * Run jx boot:
 ```
