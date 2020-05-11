@@ -1,6 +1,10 @@
 #### Create a new AWS t2.micro instance with image 'Amazon Linux 2 AMI (HVM), SSD Volume Type - ami-06ce3edf0cff21f07'
 #### Attach EKS role to the create instance;
 #### Login to the created instance;
+#### Configure aws cli:
+```
+aws configure
+```
 #### Update repo:
 ```
 sudo yum update -y
