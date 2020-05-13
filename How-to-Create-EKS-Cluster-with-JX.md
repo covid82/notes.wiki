@@ -119,7 +119,7 @@ kubectl delete secret jenkins-docker-cfg
 
 * Create correct secret:
 ```
-echo '{ "credHelpers": { "489683348645.dkr.ecr.eu-west-1.amazonaws.com": "ecr-login" } }' >> config.json
+echo '{ "credHelpers": { "{aws_account}.dkr.ecr.eu-west-1.amazonaws.com": "ecr-login" } }' >> config.json
 kubectl create secret generic jenkins-docker-cfg  --from-file=./config.json
 ```
 
