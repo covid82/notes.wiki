@@ -92,7 +92,7 @@
 
 ### Create EKS cluster:
 ```
-jx create cluster eks --cluster-name    eks-cluster \
+sudo jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
                       --zones           eu-central-1a,eu-central-1b \
                       --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
