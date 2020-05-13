@@ -94,7 +94,7 @@
 ```
 jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
-                      --zones           eu-west-1a,eu-west-1b \
+                      --zones           eu-central-1a,eu-central-1b \
                       --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
                       --nodes           2 \
                       --nodes-min       2 \
