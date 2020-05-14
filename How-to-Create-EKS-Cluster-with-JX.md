@@ -12,8 +12,7 @@
 
 * Create '~/bin' directory and add it to PATH:
   ```
-  mkdir -p $HOME/bin
-  echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
+  mkdir -p $HOME/bin && echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
   ```
 
 * AWS CLI
