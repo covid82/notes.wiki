@@ -111,14 +111,14 @@
 
 ### Create EKS cluster:
 ```
-jx create cluster eks --cluster-name    eks-cluster \
-                      --domain          covid82.org \
-                      --zones           eu-central-1a,eu-central-1b \
-                      --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
-                      --nodes           2 \
-                      --nodes-min       2 \
-                      --nodes-max       2 \
-                      --node-type       t2.medium
+sudo jx create cluster eks --cluster-name    eks-cluster \
+                           --domain          covid82.org \
+                           --zones           eu-central-1a,eu-central-1b \
+                           --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
+                           --nodes           2 \
+                           --nodes-min       2 \
+                           --nodes-max       2 \
+                           --node-type       t2.medium
 ```
 #### Fixing ECR issue:
 * Verify that secret is configured incorrectly:
