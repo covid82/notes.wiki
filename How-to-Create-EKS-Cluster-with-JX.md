@@ -150,7 +150,11 @@ kubectl get secret jenkins-docker-cfg -o yaml
 echo 'xxx SOME HASH xxx==' | base64 --decode
 >>> {"credsStore": "ecr-login"}
 ```
-* Delete incorrect secret
+* Delete incorrect secret:
+```
+kubectl delete secret jenkins-docker-cfg && echo '{ "credHelpers": { "{aws_account}.dkr.ecr.eu-west-1.amazonaws.com": "ecr-login" } }' >> config.json && kubectl create secret generic jenkins-docker-cfg  --from-file=./config.json && rm config.json
+```
+
 ```
 kubectl delete secret jenkins-docker-cfg
 ```
