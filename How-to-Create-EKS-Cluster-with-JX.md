@@ -97,7 +97,11 @@
   * Install jx:
     ```
     curl -L https://github.com/jenkins-x/jx/releases/download/v2.1.31/jx-linux-amd64.tar.gz | tar xzv 
-    sudo mv jx /usr/bin
+    ```
+
+  * Copy 
+    ```
+    mv jx $HOME/bin/jx
     ```
 
   * Verify installation:
