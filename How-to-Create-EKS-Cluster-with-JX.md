@@ -75,7 +75,7 @@
 
   * Move the file:
   ```
-  sudo mv /tmp/eksctl /usr/local/bin
+  mv /tmp/eksctl $HOME/bin/eksctl
   ```
 
   * Verify:
