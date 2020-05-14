@@ -24,7 +24,7 @@
 * Java 11:
   * Install:
     ```
-    sudo amazon-linux-extras install java-openjdk11
+    sudo amazon-linux-extras install java-openjdk11 -y
     ```
   * Verify:
     ```
