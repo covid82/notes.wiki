@@ -60,7 +60,7 @@
     ```
   * Copy the file to '~/bin':
     ```
-    mkdir -p $HOME/bin && cp ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator && export PATH=$PATH:$HOME/bin
+    cp ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator
     ```
   * Verify:
     ```
