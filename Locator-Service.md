@@ -92,7 +92,7 @@
   ```
 
 * Create one more scala object `AppRoutes` in the same package:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.Sync
