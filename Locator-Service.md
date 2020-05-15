@@ -63,7 +63,7 @@
 * Create package org.covid82.locator;
 
 * Create scala object Main in that package;
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{ExitCode, IO, IOApp}
