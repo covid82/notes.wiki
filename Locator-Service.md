@@ -130,7 +130,7 @@
   ```
 
 * Update `Main` to call `AppServer.steam` in effect of IO:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{ExitCode, IO, IOApp}
