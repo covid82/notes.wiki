@@ -43,7 +43,7 @@
   rm native-image-readme.md
   ```
 
-* Create file .gitignore
+* Create file .gitignore:
   ```
   .idea
   target
