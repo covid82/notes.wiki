@@ -151,3 +151,8 @@
   ```
 
 * Open http://localhost:8080/health in browser;
+
+* Commit and push the changes:
+  ```
+  git commit -m "Implemented a simple http4s service providing health endpoint"
+  ```
