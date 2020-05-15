@@ -60,9 +60,9 @@
   ```
 * Open the project in Idea;
 
-* Create package org.covid82.locator;
+* Create package `org.covid82.locator`;
 
-* Create scala object Main in that package;
+* Create scala object `Main` in that package;
   ```scala
   package org.covid82.locator
 
@@ -70,5 +70,17 @@
 
   object Main extends IOApp {
     override def run(args: List[String]): IO[ExitCode] = ???
+  }
+  ```
+
+* Create another scala object `AppServer` in the same package:
+  ```scala
+  package org.covid82.locator
+
+  import cats.effect.{ConcurrentEffect, Timer}
+  import fs2.Stream
+
+  object AppServer {
+    def stream[F[_] : ConcurrentEffect : Timer]: Stream[F, Nothing] = ???
   }
   ```
