@@ -1,3 +1,8 @@
+# Prerequisites
+* java 11
+* scala 2.13
+* sbt
+
 # Plan:
 * Part 1: create a simple http4s service with fs2 in effect F[_];
 * Part 2: extend the service so that:
@@ -9,12 +14,16 @@
 # Script 1
 ... where we create a simple http4s service with fs2 in effect of F[_].
 
+* Switch to the dir where you keep your projects:
+  ```
+  mkdir -p $HOME/dev/workspaces && cd $HOME/dev/workspaces
+  ```
 * Create a simple http4s project from an http4s.g8 template:
   ```
-  sbt new http4s/http4s.g8 --name=location-service
+  sbt new http4s/http4s.g8 --name=locator
   ```
-  Name the service location-service
-* Create a repo location-service in github and save repo URL as an env variable:
+  Name the service locator
+* Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
   ```
   export REPO_URL=<put your repo url here>
   ```
@@ -27,7 +36,7 @@
 
 * Switch dir and remove unused files:
   ```
-  cd location-service
+  cd locator
   rm -rf scr/main/scala/*
   rm -rf scr/main/resource/META-INF
   rm -rf scr/test/scala/*
