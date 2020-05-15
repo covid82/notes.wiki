@@ -6,8 +6,9 @@
 * Part 3: improve the service by saving IP addresses into a Postgres table with Doobie which allows versioning;
 * Part 4: move persistence part into a separate service;
 
-# Script:
-## Part 1
+# Script 1
+... where we create a simple http4s service with fs2 in effect of F[_].
+
 * Create a simple http4s project from an http4s.g8 template:
   ```
   sbt new http4s/http4s.g8 --name=location-service
@@ -23,12 +24,31 @@
   git config --global user.name "<your username>"
   git config --global user.password "your password"
   ```
-* Commit the code into gitub:
+
+* Switch dir and remove unused files:
   ```
   cd location-service
+  rm -rf scr/main/scala/*
+  rm -rf scr/main/resource/META-INF
+  rm -rf scr/test/scala/*
+  rm native-image-readme.md
+  ```
+
+* Create file .gitignore
+  ```
+  /.idea/
+  /target/
+  /project/
+  ```
+
+* Commit the code into gitub:
+  ```
   git init
   git add .
   git commit -m "Initial commit"
   git remote add origin $REPO_URL
   git push origin master
   ```
+* Open the project in Idea;
+
+* 
