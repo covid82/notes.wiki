@@ -31,6 +31,7 @@
   git config --global user.email "<your email>"
   git config --global user.name "<your username>"
   git config --global user.password "your password"
+  git config --global core.autocrlf true
   ```
 
 * Switch dir and remove unused files:
