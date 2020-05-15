@@ -109,3 +109,22 @@
     }
   }
   ```
+
+* ???:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{ConcurrentEffect, Timer}
+  import fs2.Stream
+  import org.http4s.server.blaze.BlazeServerBuilder
+  import org.http4s.implicits._ // add import
+
+  object AppServer {
+    def stream[F[_] : ConcurrentEffect : Timer]: Stream[F, Nothing] = {
+      BlazeServerBuilder[F]
+        .bindHttp(8080, "0.0.0.0")
+        .withHttpApp(AppRoutes.monitoringRoutes[F].orNotFound) // add route
+        .serve
+    }.drain
+  }
+  ```
