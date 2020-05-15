@@ -25,7 +25,7 @@
   Name the service locator
 * Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
   ```
-  export REPO_URL=<put your repo url here>
+  export LOCATOR_REPO_URL=<put your repo url here>
   ```
 * Setup git properties:
   ```
@@ -55,7 +55,7 @@
   git init
   git add .
   git commit -m "Initial commit"
-  git remote add origin $REPO_URL
+  git remote add origin $LOCATOR_REPO_URL
   git push origin master
   ```
 * Open the project in Idea;
