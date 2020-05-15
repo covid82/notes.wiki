@@ -45,9 +45,9 @@
 
 * Create file .gitignore
   ```
-  /.idea/
-  /target/
-  /project/
+  .idea
+  target
+  project
   ```
 
 * Commit the code into gitub:
