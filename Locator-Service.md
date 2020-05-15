@@ -37,9 +37,9 @@
 * Switch dir and remove unused files:
   ```
   cd locator
-  rm -rf scr/main/scala/*
-  rm -rf scr/main/resource/META-INF
-  rm -rf scr/test/scala/*
+  rm -rf src/main/scala/*
+  rm -rf src/main/resources/META-INF
+  rm -rf src/test/scala/*
   rm native-image-readme.md
   ```
 
