@@ -22,7 +22,6 @@
   ```
   sbt new http4s/http4s.g8 --name=locator
   ```
-  Name the service locator
 * Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
   ```
   export LOCATOR_REPO_URL=<put your repo url here>
