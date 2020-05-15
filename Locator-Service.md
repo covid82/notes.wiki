@@ -110,8 +110,8 @@
   }
   ```
 
-* ???:
-  ```
+* Go back to `AppServer` and pass `monitoringRoutes` into `withHttpApp`:
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{ConcurrentEffect, Timer}
