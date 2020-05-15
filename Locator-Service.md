@@ -144,3 +144,10 @@
         .as(ExitCode.Success)                                      // <==
   }
   ```
+
+* Run the application locally:
+  ```
+  sbt run
+  ```
+
+* Open http://localhost:8080/health in browser;
