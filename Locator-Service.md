@@ -60,4 +60,15 @@
   ```
 * Open the project in Idea;
 
-* 
+* Create package org.covid82.locator;
+
+* Create scala object Main in that package;
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{ExitCode, IO, IOApp}
+
+  object Main extends IOApp {
+    override def run(args: List[String]): IO[ExitCode] = ???
+  }
+  ```
