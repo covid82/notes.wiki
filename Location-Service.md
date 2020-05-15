@@ -5,3 +5,30 @@
   * once the mapping is loaded and verified started to serve requests providing country code by IP address;
 * Part 3: improve the service by saving IP addresses into a Postgres table with Doobie which allows versioning;
 * Part 4: move persistence part into a separate service;
+
+# Script:
+## Part 1
+* Create a simple http4s project from an http4s.g8 template:
+  ```
+  sbt new http4s/http4s.g8 --name=location-service
+  ```
+  Name the service location-service
+* Create a repo location-service in github and save repo URL as an env variable:
+  ```
+  export REPO_URL=<put your repo url here>
+  ```
+* Setup git properties:
+  ```
+  git config --global user.email "<your email>"
+  git config --global user.name "<your username>"
+  git config --global user.password "your password"
+  ```
+* Commit the code into gitub:
+  ```
+  cd location-service
+  git init
+  git add .
+  git commit -m "Initial commit"
+  git remote add origin $REPO_URL
+  git push origin master
+  ```
