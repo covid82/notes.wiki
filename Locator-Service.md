@@ -47,7 +47,6 @@
   ```
   .idea
   target
-  project
   ```
 
 * Commit the code into gitub:
@@ -156,3 +155,18 @@
   ```
   git commit -m "Implemented a simple http4s service providing health endpoint"
   ```
+
+# Kubernetes
+
+* Login to AWS and make sure K8S cluster is running;
+
+* Run jx command:
+  ```
+  jx create project
+  ```
+
+* Select 'Import code from github repository' and confirm git user name;
+
+* Select repository 'locator';
+
+
