@@ -155,7 +155,9 @@
 
 * Commit and push the changes:
   ```
+  cd $HOME/dev/workspaces/locator
   git commit -m "PR-1: Implemented a simple http4s service providing health endpoint"
+  git push
   ```
 
 # Kubernetes
