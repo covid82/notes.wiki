@@ -69,31 +69,32 @@
 
 * Eksctl
   * Copy binary disctibution:
-  ```
-  curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp
-  ```
+    ```
+    curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp
+    ```
 
   * Move the file:
-  ```
-  mv /tmp/eksctl $HOME/bin/eksctl
-  ```
-
-* Helm
-  * 
-  ```
-  curl https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 > get_helm.sh
-  chmod 700 get_helm.sh
-  ./get_helm.sh
-  ```
-  * Verify installation:
-  ```
-  helm help
-  ```
+    ```
+    mv /tmp/eksctl $HOME/bin/eksctl
+    ```
 
   * Verify:
-  ```
-  eksctl version
-  ```
+    ```
+    eksctl version
+    ```
+
+* Helm
+  * Install Helm:
+    ```
+    curl -L https://get.helm.sh/helm-v2.16.7-linux-386.tar.gz | tar xzv
+    chmod +x linux-386/helm
+    mv linux-386/helm $HOME/bin/helm
+    ```
+
+  * Verify installation:
+    ```
+    helm version
+    ```
 
 * Git
   * Install:
