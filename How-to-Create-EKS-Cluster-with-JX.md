@@ -64,7 +64,7 @@
     ```
   * Verify:
     ```
-    aws-iam-authenticator help
+    aws-iam-authenticator version
     ```
 
 * Eksctl
