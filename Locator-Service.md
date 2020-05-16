@@ -169,7 +169,7 @@
   jx create project
   ```
 
-* Select 'Import code from github repository' and confirm git user name;
+* Select 'Import code from a github repository' and confirm git user name;
 
 * Select repository 'locator';
 
