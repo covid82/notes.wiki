@@ -175,3 +175,8 @@ jx create project
 ? Please enter the email address you wish to use with git:  [email]
 ? github.com username: covid82
 ```
+
+### Delete EKS cluster
+```
+eksctl delete cluster --name eks-cluster
+```
