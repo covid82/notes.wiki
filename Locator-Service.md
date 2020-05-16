@@ -139,10 +139,10 @@
 
   object Main extends IOApp {
     override def run(args: List[String]): IO[ExitCode] = AppServer // <==
-        .stream[IO]                                                // <==
-        .compile                                                   // <==
-        .drain                                                     // <==
-        .as(ExitCode.Success)                                      // <==
+      .stream[IO]                                                  // <==
+      .compile                                                     // <==
+      .drain                                                       // <==
+      .as(ExitCode.Success)                                        // <==
   }
   ```
 
