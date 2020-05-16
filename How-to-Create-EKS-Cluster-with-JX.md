@@ -93,7 +93,7 @@
 
   * Verify installation:
     ```
-    helm version
+    helm version --client
     ```
 
 * Git
