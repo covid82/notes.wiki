@@ -127,30 +127,16 @@ I couldn't make this command work smoothly. That is why it is necessary to invok
 
 The first command is called with sudo as it needs to install some libraries into '/usr/local/bin':
 ```
-sudo jx create cluster eks --cluster-name    eks-cluster \
-                           --domain          covid82.org \
-                           --zones           eu-central-1a,eu-central-1b \
-                           --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
-                           --nodes           2 \
-                           --nodes-min       2 \
-                           --nodes-max       2 \
-                           --node-type       t2.medium
-```
-However, the command crashes with 'error: exit status 1' for some reason.
-
-Running the same command without sude starts the cluster:
-```
 jx create cluster eks --cluster-name    eks-cluster \
-                           --domain          covid82.org \
-                           --zones           eu-central-1a,eu-central-1b \
-                           --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
-                           --nodes           2 \
-                           --nodes-min       2 \
-                           --nodes-max       2 \
-                           --node-type       t2.medium
+                      --domain          covid82.org \
+                      --zones           eu-central-1a,eu-central-1b \
+                      --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
+                      --nodes           2 \
+                      --nodes-min       2 \
+                      --nodes-max       2 \
+                      --node-type       t2.medium
 ```
-
-It would be good what is the right way of creating an eks cluster with jx...
+Deselect installation of helm, eksctl, kubectl, aws-authenticator every time it asks to.
 
 #### Fixing ECR issue:
 * Verify that secret is configured incorrectly:
