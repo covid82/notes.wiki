@@ -59,6 +59,8 @@
   ```
 * Open the project in Idea;
 
+* Create a new git branch `PR-1`;
+
 * Create package `org.covid82.locator`;
 
 * Create scala object `Main` in that package;
