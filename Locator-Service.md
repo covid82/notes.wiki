@@ -155,7 +155,7 @@
 
 * Commit and push the changes:
   ```
-  git commit -m "Implemented a simple http4s service providing health endpoint"
+  git commit -m "PR-1: Implemented a simple http4s service providing health endpoint"
   ```
 
 # Kubernetes
