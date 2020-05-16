@@ -59,7 +59,7 @@
   ```
 * Open the project in Idea;
 
-* Create a new git branch `PR-1` from master;
+* Create a new git branch `PR-1` from `master`;
 
 * Create package `org.covid82.locator`;
 
