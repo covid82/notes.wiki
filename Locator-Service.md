@@ -160,7 +160,7 @@
   git push --set-upstream origin PR-1
   ```
 
-* Go to https://github.com/covid82/locator and create pull request;
+* Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
 
 # Kubernetes
 
