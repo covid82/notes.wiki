@@ -140,25 +140,19 @@ Deselect installation of helm, eksctl, kubectl, aws-authenticator every time it 
 
 #### Fixing ECR issue:
 * Verify that secret is configured incorrectly:
-```
-kubectl get secret jenkins-docker-cfg -o yaml
->>> ...{"config.json":"xxx SOME HASH xxx=="}...
-```
-* Decode the cache:
-```
-echo 'xxx SOME HASH xxx==' | base64 --decode
->>> {"credsStore": "ecr-login"}
-```
+  ```
+  kubectl get secret jenkins-docker-cfg -o jsonpath="{.data.*}" | base64 --decode && echo
+  ```
+
 * Delete incorrect secret:
-```
-kubectl delete secret jenkins-docker-cfg
-```
+  ```
+  kubectl delete secret jenkins-docker-cfg
+  ```
 
 * Create correct secret:
-```
-echo '{ "credHelpers": { "{aws_account}.dkr.ecr.eu-west-1.amazonaws.com": "ecr-login" } }' >> config.json
-kubectl create secret generic jenkins-docker-cfg  --from-file=./config.json
-```
+  ```
+  echo '{ "credHelpers": { "{aws_account}.dkr.ecr.eu-west-1.amazonaws.com": "ecr-login" } }' >> config.json && kubectl create secret generic jenkins-docker-cfg  --from-file=./config.json
+  ```
 
 ### Create a simple spring boot application:
 ```
