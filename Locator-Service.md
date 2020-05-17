@@ -157,7 +157,7 @@
   ```
   cd $HOME/dev/workspaces/locator
   git commit -m "PR-1: Implemented a simple http4s service providing health endpoint"
-  git push
+  git push --set-upstream origin PR-1
   ```
 
 # Kubernetes
