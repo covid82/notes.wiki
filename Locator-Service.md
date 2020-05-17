@@ -160,6 +160,8 @@
   git push --set-upstream origin PR-1
   ```
 
+* Go to https://github.com/covid82/locator and create pull request;
+
 # Kubernetes
 
 * Login to AWS and make sure K8S cluster is running;
