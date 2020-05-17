@@ -4,7 +4,7 @@
 * sbt
 
 # Plan:
-* [https://github.com/covid82/notes/wiki/Locator-Service:-Script-1](Script 1: create a simple http4s service with fs2 in effect F[_])
+* [Script 1: create a simple http4s service with fs2 in effect F[_]](https://github.com/covid82/notes/wiki/Locator-Service:-Script-1)
 * Script 2: extend the service so that:
   * the service read IP mapping on start;
   * once the mapping is loaded and verified started to serve requests providing country code by IP address;
