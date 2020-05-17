@@ -173,6 +173,6 @@
 
 * Select 'Import code from a github repository' and confirm git user name;
 
-* Select repository 'locator';
+* Select repository 'locator'. This should trigger a build and deploy of the newly imported project.
 
-
+* Once the pipeline is complete open http://jx-locator.jx-staging.covid82.org/health in a browser;
