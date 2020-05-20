@@ -232,7 +232,7 @@
   ```
 
 * Now we can update `AppServer`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{ConcurrentEffect, ContextShift, Sync, Timer}
