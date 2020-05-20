@@ -62,6 +62,10 @@
 * Let's quickly check that it actually works:
   ```scala
   import cats.syntax.functor._
+  import cats.effect.IO
+  import cats.effect.IOApp
+  import cats.effect.ExitCode
+  import scala.concurrent.ExecutionContext
 
   object RipeRegistryDownloader extends IOApp {
     implicit val ece: ECE = ExecutionContext.global
