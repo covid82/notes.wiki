@@ -102,7 +102,7 @@
   * `range` that would create and return IpRange instance in case the `typ` is `ipv4` (we will not cover other types in this example);
   * `ipToBigInt` a methods on companion object that would convert IP address to BigInt;
   here is the code:
-  ```
+  ```scala
   case class RipeRecord(
     registry: String,
     cc: String,
@@ -142,7 +142,7 @@
   ```
 
 * Let's get back to `RipeRegistryDownloader`, create trait `RegistryDownloader` and extends `RipeRegistryDownloader` from this trait:
-  ```
+  ```scala
   package org.covid82.locator
 
   import java.util.concurrent.{ExecutorService, Executors}
