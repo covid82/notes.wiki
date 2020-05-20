@@ -60,7 +60,7 @@
   ```
 
 * Let's quickly check that it actually works:
-  ```
+  ```scala
   import cats.syntax.functor._
 
   object RipeRegistryDownloader extends IOApp {
