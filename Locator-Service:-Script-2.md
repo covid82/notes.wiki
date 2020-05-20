@@ -1,5 +1,5 @@
 # Script 2
-... where we extend the service to initialize the app with IP mapping and start serving requests providing country code by IP address!
+... where we extend the service to initialize the app with IP mapping from RIPE!
 
 * Switch to master branch, pull changes and create a new git branch LOCATOR-2 from master;
 
