@@ -253,3 +253,25 @@
     }.drain
   }
   ```
+
+* Let's update `Main` to pass `RipeConfig` instance to `AppServer`:
+  ```scala
+  package org.covid82.locator
+
+  import cats.effect.{ExitCode, IO, IOApp}
+  import cats.syntax.functor._
+
+  object Main extends IOApp {
+    val ripeConfig: RipeConfig = RipeConfig(
+      path = "/pub/stats/ripencc/delegated-ripencc-latest",
+      host = "ftp.ripe.net", port = 21,
+      user = "anonymous", pass = ""
+    )
+
+    override def run(args: List[String]): IO[ExitCode] = AppServer
+      .stream[IO](ripeConfig)
+      .compile
+      .drain
+      .as(ExitCode.Success)
+  }
+  ```
