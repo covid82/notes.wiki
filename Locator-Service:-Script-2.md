@@ -33,7 +33,7 @@
       // ...
   ```
 
-* Now let's create class RipeRegistryDownloader in the same package:
+* Now let's create class `RipeRegistryDownloader` in the same package:
   ```scala
   package org.covid82.locator
 
@@ -96,4 +96,116 @@
   ripencc|IT|ipv4|2.32.0.0|1048576|20100429|allocated
   ripencc|AE|ipv4|2.48.0.0|262144|20100528|allocated
   ripencc|IL|ipv4|2.52.0.0|262144|20100809|allocated
+  ```
+
+* Let's add case class `RipeRecord` to our package object and define a couple of methods on it 
+  * `range` that would create and return IpRange instance in case the `typ` is `ipv4` (we will not cover other types in this example);
+  * `ipToBigInt` a methods on companion object that would convert IP address to BigInt;
+  here is the code:
+  ```
+  case class RipeRecord(
+    registry: String,
+    cc: String,
+    typ: String,
+    start: String,
+    value: String,
+    date: String,
+    status: String,
+    extensions: String) {
+
+    import RipeRecord.ipToBigInt
+
+    val range: IpRange = typ match {
+      case "ipv4" => Try {
+        val from = ipToBigInt(start)
+        val until = from + value.toLong
+        (from, until)
+      }.getOrElse(RipeRecord.emptyRange)
+      case _ => RipeRecord.emptyRange
+    }
+  }
+
+  object RipeRecord {
+    private val base: BigInt = BigInt(256)
+    val emptyRange: IpRange = (0, 0)
+
+    def shiftAddress: Array[Byte] => Array[Int] = _.map(b => if (b < 0) b + 256 else b)
+
+    def ipToBigInt(ip: String): BigInt = {
+      val zero = (0, BigInt(0))
+      val (_, address) = shiftAddress(InetAddress.getByName(ip).getAddress).foldRight(zero) {
+        case (bitValue, (bitIndex, acc)) => (bitIndex + 1, acc + (bitValue * base.pow(bitIndex)))
+      }
+      address
+    }
+  }
+  ```
+
+* Let's get back to `RipeRegistryDownloader`, create trait `RegistryDownloader` and extends `RipeRegistryDownloader` from this trait:
+  ```
+  package org.covid82.locator
+
+  import java.util.concurrent.{ExecutorService, Executors}
+
+  import cats.effect.{Async, ContextShift, Resource, Sync}
+  import fs2.{Pipe, Stream}
+  import ray.fs2.ftp.Ftp
+  import ray.fs2.ftp.Ftp.connect
+  import ray.fs2.ftp.settings.FtpCredentials.credentials
+  import ray.fs2.ftp.settings.FtpSettings
+
+  import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
+
+  trait RegistryDownloader[F[_]] {
+
+    protected def download(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
+
+    private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
+
+    private def dropHeader: Pipe[F, String, String] = _.drop(1)
+
+    private def splitAndDropSummary: Pipe[F, String, List[String]] = _
+      .map(s => s.split('|').toList)
+      .filter(s => s(1) != "*")
+
+    private def executionContext(
+      implicit F: Sync[F]
+    ): Resource[F, (ExecutorService, ECE)] = Resource.make(F.delay {
+      val ec: ExecutorService = Executors.newSingleThreadExecutor()
+      val ece: ECE = EC.fromExecutor(ec)
+      (ec, ece)
+    }) { case (service, _) => F.delay(service.shutdown()) }
+
+    private def createRows: Pipe[F, List[String], RipeRecord] = _.collect {
+      case registry :: cc :: typ :: start :: value :: date :: status :: extensions =>
+        RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
+    }
+
+    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
+      ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
+      rs <- download(ec, cs, async)
+        .through(dropEmptyLinesAndComments)
+        .through(dropHeader)
+        .through(splitAndDropSummary)
+        .through(createRows)
+        .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
+    } yield rs
+  }
+
+  object RegistryDownloader {
+    def apply[F[_]](config: Config): RegistryDownloader[F] = new RipeRegistryDownloader[F](config)
+  }
+
+  class RipeRegistryDownloader[F[_]](config: Config) extends RegistryDownloader[F] {
+    protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
+      val credential = credentials(config.user, config.pass)
+      val settings = FtpSettings(config.host, config.port, credential)
+      for {
+        client <- Stream.resource(connect[F](settings))
+        stream <- Ftp.readFile[F](config.path)(client)
+          .through(fs2.text.utf8Decode)
+          .through(fs2.text.lines)
+      } yield stream
+    }
+  }
   ```
