@@ -209,3 +209,24 @@
     }
   }
   ```
+
+* Let's integrate the downloader into out http service. Let's create `RipeService`:
+  ```scala
+  package org.covid82.locator
+
+  import cats.effect.{ContextShift, Effect, Timer}
+  import fs2.Stream
+
+  class RipeService[F[_] : Effect : ContextShift : Timer](ripeConfig: RipeConfig) {
+    val ripe: RegistryDownloader[F] = RegistryDownloader[F](ripeConfig)
+
+    def load: Stream[F, IpRegistry] =
+      ripe.loadRows.fold(List.empty[IpRecord]) {
+        case (acc, record) => (record.range, record.cc) :: acc
+      }.map(_.sorted.toVector)
+  }
+
+  object RipeService {
+    def apply[F[_] : Effect : ContextShift : Timer](config: RipeConfig) = new RipeService[F](config)
+  }
+  ```
