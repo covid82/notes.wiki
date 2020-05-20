@@ -275,3 +275,5 @@
       .as(ExitCode.Success)
   }
   ```
+
+* Let's start the service and make sure that it prints out the first ten RIPE records on start;
