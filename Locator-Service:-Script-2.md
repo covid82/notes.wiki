@@ -141,7 +141,7 @@
   }
   ```
 
-* Let's get back to `RipeRegistryDownloader`, create trait `RegistryDownloader` and extends `RipeRegistryDownloader` from this trait:
+* Let's get back to `RipeRegistryDownloader`, create trait `RegistryDownloader` and extends `RipeRegistryDownloader` from this trait. Let's also delete `RipeRegistryDownloader` object as we will not need it:
   ```scala
   package org.covid82.locator
 
