@@ -83,3 +83,17 @@
     }.compile.drain.as(ExitCode.Success)
   }
   ```
+
+* Let's run it. The app should print something like this:
+  ```
+  2|ripencc|1589925599|139432|19830705|20200519|+0200
+  ripencc|*|ipv4|*|81816|summary
+  ripencc|*|asn|*|36068|summary
+  ripencc|*|ipv6|*|21548|summary
+  ripencc|FR|ipv4|2.0.0.0|1048576|20100712|allocated
+  ripencc|EU|ipv4|2.16.0.0|524288|20100910|allocated
+  ripencc|GB|ipv4|2.24.0.0|524288|20100921|allocated
+  ripencc|IT|ipv4|2.32.0.0|1048576|20100429|allocated
+  ripencc|AE|ipv4|2.48.0.0|262144|20100528|allocated
+  ripencc|IL|ipv4|2.52.0.0|262144|20100809|allocated
+  ```
