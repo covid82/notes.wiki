@@ -140,9 +140,10 @@
 
 * Open http://localhost:8080/health in browser;
 
-* Commit and push the changes:
+* Add the files to repo, commit and push the changes:
   ```
   cd $HOME/dev/workspaces/locator
+  git add .
   git commit -m "LOCATOR-1: Implemented a simple http4s service providing health endpoint"
   git push --set-upstream origin LOCATOR-1
   ```
