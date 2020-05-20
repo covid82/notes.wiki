@@ -46,7 +46,7 @@
   ```
 * Open the project in Idea;
 
-* Create a new git branch `PR-1` from `master`;
+* Create a new git branch `LOCATOR-1` from `master`;
 
 * Create package `org.covid82.locator`;
 
@@ -143,8 +143,8 @@
 * Commit and push the changes:
   ```
   cd $HOME/dev/workspaces/locator
-  git commit -m "PR-1: Implemented a simple http4s service providing health endpoint"
-  git push --set-upstream origin PR-1
+  git commit -m "LOCATOR-1: Implemented a simple http4s service providing health endpoint"
+  git push --set-upstream origin LOCATOR-1
   ```
 
 * Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
