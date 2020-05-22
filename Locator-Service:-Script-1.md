@@ -1,5 +1,5 @@
 In this episode we:
-* create a simple http4s service with FS2 in effect of Stream[F, _]!
+* create a simple Http4s service with FS2 in effect of `Stream[F, _]`!
 
 # Script 1
 
