@@ -156,6 +156,6 @@
   ```
   cd $WORKSPACE_DIR/locator
   git add .
-  git commit -m "LOCATOR-3: Implemented apiRoute that serves lookup requests"
+  git commit -m "LOCATOR-3: Implemented apiRoute that serves country lookup requests"
   git push --set-upstream origin LOCATOR-3
   ```
