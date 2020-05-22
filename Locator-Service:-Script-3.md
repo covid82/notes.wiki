@@ -167,7 +167,7 @@ In this episode we:
   ```
 
 * Let's change `apiRoutes` from `AppRoutes` slightly:
-  ```
+  ```scala
   def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
