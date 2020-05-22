@@ -9,7 +9,7 @@
 * Switch to master branch, pull changes and create a new git branch LOCATOR-3 from master;
 
 * Now we would like to modify our app so that it could lookup country codes by IP addresses. Let's start with implementing a binary search function to locator package object:
-  ```
+  ```scala
   import cats.Order
 
   def binarySearch[A, B](xs: IndexedSeq[((A, A), B)])(x: A)(implicit order: Order[A]): Option[B] = {
@@ -27,9 +27,9 @@
   }
   ```
 
-* Now let add function `find` to `RipeService` and use our `binarySearch`:
+* Now let add function `find` to `RipeService` companion class and use our `binarySearch`:
   ```
-  def find(ip: String)(registry: IpRegistry): Stream[F, Option[String]] = {
+  def find[F](ip: String)(registry: IpRegistry): Stream[F, Option[String]] = {
     import cats.instances.bigInt._
     Stream(binarySearch(registry)(RipeRecord.ipToBigInt(ip)))
   }
@@ -37,12 +37,12 @@
 
 * Let's add `apiRoutes` function to `AppRoutes`:
   ```scala
-  def apiRoutes[F[_] : Effect : ContextShift : Timer](ripeService: RipeService[F], registry: IpRegistry): HttpRoutes[F] = {
+  def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
     import cats.syntax.applicative._
     HttpRoutes.of[F] {
-      case GET -> Root / "api" / "locate" / ip => Ok(ripeService.find(ip)(registry).evalMap {
+      case GET -> Root / "api" / "locate" / ip => Ok(RipeService.find(ip)(registry).evalMap {
         case Some(country) => s"IP [$ip] belongs to country [$country]".pure[F]
         case None => "IP not found".pure[F]
       })
@@ -64,9 +64,8 @@
   object AppServer {
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig): Stream[F, Nothing] = {
       for {
-        ripeService <- Stream[F, RipeService[F]](RipeService[F](ripeConfig))
-        registry <- ripeService.load
-        routes = monitoringRoutes[F] <+> apiRoutes[F](ripeService, registry)
+        registry <- RipeService[F](ripeConfig).load
+        routes = monitoringRoutes[F] <+> apiRoutes[F](registry)
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
           .withHttpApp(routes.orNotFound)
