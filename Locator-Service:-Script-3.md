@@ -75,7 +75,17 @@
   }
   ```
 
-* Now we can start the app and see that the service is able to service requests http://localhost:8080/api/locate/109.41.0.201
+* Now we can start the app and see that the service reallyworks http://localhost:8080/api/locate/109.41.0.201
+
+* It would be more convenient if we were not obliged to provide IP address manually. Let's implement another route that would identify your public IP and after that redirected you to '/api/locate/{ip}' route. Let's start by creating a static file in 'src/main/resources' dir:
+  ```html
+  <html><head><script type="application/javascript">
+        function locate(json) {
+            window.location.href=''.concat('/api/locate/', json.ip)
+        }</script>
+  <script type="application/javascript" src="https://api.ipify.org?format=jsonp&callback=locate"></script>
+  </head><body></body>
+  ```
 
 * Add the newly created files to the repo, commit and push the changes:
   ```
