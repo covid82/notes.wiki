@@ -287,7 +287,7 @@
 
 * Add the newly created files to the repo, commit and push the changes:
   ```
-  cd $HOME/dev/workspaces/locator
+  cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-2: Implemented initial version of RIPE inegration with the service"
   git push --set-upstream origin LOCATOR-2
