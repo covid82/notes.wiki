@@ -1,5 +1,9 @@
+In this episode we:
+* extend the service so that it starts serving country lookup requests;
+* see how to handle static files;
+* change `plain/text` responses to `application/json`;
+
 # Script 3
-... where we extend the service to start serving requests providing country code by IP address!
 
 * Export work space directory path:
   ```
