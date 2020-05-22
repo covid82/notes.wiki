@@ -119,6 +119,7 @@
     extensions: String) {
 
     import RipeRecord.ipToBigInt
+    import scala.util.Try
 
     val range: IpRange = typ match {
       case "ipv4" => Try {
@@ -136,6 +137,7 @@
 
     def shiftAddress: Array[Byte] => Array[Int] = _.map(b => if (b < 0) b + 256 else b)
 
+    import java.net.InetAddress
     def ipToBigInt(ip: String): BigInt = {
       val zero = (0, BigInt(0))
       val (_, address) = shiftAddress(InetAddress.getByName(ip).getAddress).foldRight(zero) {
