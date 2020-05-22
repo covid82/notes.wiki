@@ -102,7 +102,7 @@
   ```
 
 * Let's add the newly defined route to `AppServer`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{Blocker, ConcurrentEffect, ContextShift, Timer}
@@ -127,7 +127,7 @@
   ```
 
 * And finally we need to change `Main` as the signature of function `stream` now requires a `Blocker`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{Blocker, ExitCode, IO, IOApp}
