@@ -1,4 +1,5 @@
-In this episode we extend the service so that it initialized itself with current RIPE IP mapping on startup!
+In this episode we:
+* extend the service so that it initialized itself with current RIPE IP mapping on startup!
 
 # Script 2
 
