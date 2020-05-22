@@ -183,7 +183,9 @@ In this episode we:
   }
   ```
 
-* Let's restart the service and test if it works. http://localhost:8080/api/locate/109.41.0.201 should return `{"ip":"109.41.0.201","countryCode":"DE"}`, http://localhost:8080/api/locate/0.0.0.0 should return `404`;
+* Let's restart the service and test if it works:
+  * http://localhost:8080/api/locate/109.41.0.201 should return `{"ip":"109.41.0.201","countryCode":"DE"}`; 
+  * http://localhost:8080/api/locate/0.0.0.0 should return `404`;
 
 ## Wrap Up
 * Add the newly created files to the repo, commit and push the changes:
