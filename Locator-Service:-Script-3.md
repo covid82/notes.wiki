@@ -29,7 +29,7 @@
 
 * Now let add function `find` to `RipeService` companion class and use our `binarySearch`:
   ```
-  def find[F](ip: String)(registry: IpRegistry): Stream[F, Option[String]] = {
+  def find[F[_]](ip: String)(registry: IpRegistry): Stream[F, Option[String]] = {
     import cats.instances.bigInt._
     Stream(binarySearch(registry)(RipeRecord.ipToBigInt(ip)))
   }
