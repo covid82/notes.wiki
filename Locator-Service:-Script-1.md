@@ -1,14 +1,21 @@
 # Script 1
 ... where we create a simple http4s service with fs2 in effect of F[_].
 
+* Export work space directory path:
+  ```
+  export WORKSPACE_DIR=$HOME/dev/workspaces
+  ```
+
 * Switch to the dir where you keep your projects:
   ```
-  mkdir -p $HOME/dev/workspaces && cd $HOME/dev/workspaces
+  mkdir -p $WORKSPACE_DIR && cd $WORKSPACE_DIR
   ```
+
 * Create a simple http4s project from an http4s.g8 template:
   ```
   sbt new http4s/http4s.g8 --name=locator
   ```
+
 * Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
   ```
   export LOCATOR_REPO_URL=<put your repo url here>
@@ -142,7 +149,7 @@
 
 * Add the files to repo, commit and push the changes:
   ```
-  cd $HOME/dev/workspaces/locator
+  cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-1: Implemented a simple http4s service providing health endpoint"
   git push --set-upstream origin LOCATOR-1
