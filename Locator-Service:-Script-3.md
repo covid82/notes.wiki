@@ -187,6 +187,43 @@ In this episode we:
   * http://localhost:8080/api/locate/109.41.0.201 should return `{"ip":"109.41.0.201","countryCode":"DE"}`; 
   * http://localhost:8080/api/locate/0.0.0.0 should return `404`;
 
+* Let's try this one http://localhost:8080/api/locate/xxx it gives `500` which is a server error. It's not nice.
+
+* Let's fix it by adding a type constraint to parameter `ip`. First let's implement `InetAddressVar`:
+  ```
+  class PathVar[A](cast: String => Try[A]) {
+    def unapply(str: String): Option[A] =
+      if (!str.isEmpty)
+        cast(str).toOption
+      else
+        None
+  }
+
+  object InetAddressVar extends PathVar(str => Try{
+    InetAddress.getByName(str)
+    str
+  })
+  ```
+
+* And use it in `AppRoutes.apiRoutes`:
+  ```
+  def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
+    val dsl = new Http4sDsl[F] {}
+    import dsl._
+    import org.http4s.circe._
+    import io.circe.syntax._
+    import io.circe.generic.auto._
+    HttpRoutes.of[F] {
+      case GET -> Root / "api" / "locate" / InetAddressVar(ip) => RipeService.find(ip)(registry) match {
+        case Some(country) => Ok(Location(ip, country).asJson)
+        case None => NotFound()
+      }
+    }
+  }
+  ```
+
+* Let's restart the service and try again http://localhost:8080/api/locate/xxx. Now it gives us `404` as expected.
+
 ## Wrap Up
 * Add the newly created files to the repo, commit and push the changes:
   ```
