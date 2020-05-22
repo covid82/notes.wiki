@@ -1,5 +1,6 @@
+In this episode we extend the service so that it initialized itself with current RIPE IP mapping on startup!
+
 # Script 2
-... where we extend the service to initialize the app with IP mapping from RIPE!
 
 * Export work space directory path:
   ```
