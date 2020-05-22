@@ -74,3 +74,5 @@
     }.drain
   }
   ```
+
+* Now we can start the app and see that the service is able to service requests http://localhost:8080/api/locate/109.41.0.201
