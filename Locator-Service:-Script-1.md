@@ -1,5 +1,7 @@
+In this episode we:
+* create a simple http4s service with FS2 in effect of Stream[F, _]!
+
 # Script 1
-... where we create a simple http4s service with fs2 in effect of F[_].
 
 * Export work space directory path:
   ```
