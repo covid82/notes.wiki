@@ -36,7 +36,7 @@
   ```
 
 * Let's add `apiRoutes` function to `AppRoutes`:
-  ```
+  ```scala
   def apiRoutes[F[_] : Effect : ContextShift : Timer](ripeService: RipeService[F], registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
@@ -47,5 +47,31 @@
         case None => "IP not found".pure[F]
       })
     }
+  }
+  ```
+
+* Now we can use the new route in `AppServer`:
+  ```scala
+  package org.covid82.locator
+
+  import cats.effect.{ConcurrentEffect, ContextShift, Sync, Timer}
+  import fs2.Stream
+  import org.http4s.server.blaze.BlazeServerBuilder
+  import org.http4s.implicits._
+  import cats.syntax.semigroupk._
+  import AppRoutes._
+
+  object AppServer {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig): Stream[F, Nothing] = {
+      for {
+        ripeService <- Stream[F, RipeService[F]](RipeService[F](ripeConfig))
+        registry <- ripeService.load
+        routes = monitoringRoutes[F] <+> apiRoutes[F](ripeService, registry)
+        exitCode <- BlazeServerBuilder[F]
+          .bindHttp(8080, "0.0.0.0")
+          .withHttpApp(routes.orNotFound)
+          .serve
+      } yield exitCode
+    }.drain
   }
   ```
