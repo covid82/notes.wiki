@@ -200,10 +200,10 @@
   }
 
   object RegistryDownloader {
-    def apply[F[_]](config: Config): RegistryDownloader[F] = new RipeRegistryDownloader[F](config)
+    def apply[F[_]](config: RipeConfig): RegistryDownloader[F] = new RipeRegistryDownloader[F](config)
   }
 
-  class RipeRegistryDownloader[F[_]](config: Config) extends RegistryDownloader[F] {
+  class RipeRegistryDownloader[F[_]](config: RipeConfig) extends RegistryDownloader[F] {
     protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
