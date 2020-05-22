@@ -1,6 +1,11 @@
 # Script 2
 ... where we extend the service to initialize the app with IP mapping from RIPE!
 
+* Export work space directory path:
+  ```
+  export WORKSPACE_DIR=$HOME/dev/workspaces
+  ```
+
 * Switch to master branch, pull changes and create a new git branch LOCATOR-2 from master;
 
 * Let's create a package object in org.covid82.locator and create several type aliases:
