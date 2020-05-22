@@ -33,9 +33,9 @@ In this episode we:
 
 * Now let add function `find` to `RipeService` companion class and use our `binarySearch`:
   ```
-  def find[F[_]](ip: String)(registry: IpRegistry): Stream[F, Option[String]] = {
+  def find[F[_]](ip: String)(registry: IpRegistry): Option[String] = {
     import cats.instances.bigInt._
-    Stream(binarySearch(registry)(RipeRecord.ipToBigInt(ip)))
+    binarySearch(registry)(RipeRecord.ipToBigInt(ip))
   }
   ```
 
@@ -44,12 +44,11 @@ In this episode we:
   def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
-    import cats.syntax.applicative._
     HttpRoutes.of[F] {
-      case GET -> Root / "api" / "locate" / ip => Ok(RipeService.find(ip)(registry).evalMap {
-        case Some(country) => s"IP [$ip] belongs to country [$country]".pure[F]
-        case None => "IP not found".pure[F]
-      })
+      case GET -> Root / "api" / "locate" / ip => RipeService.find(ip)(registry) match {
+        case Some(country) => Ok(s"IP [$ip] belongs to country [$country]")
+        case None => Ok("IP not found")
+      }
     }
   }
   ```
@@ -80,6 +79,8 @@ In this episode we:
   ```
 
 * Now we can start the app and see that the service reallyworks http://localhost:8080/api/locate/109.41.0.201
+
+## Static Files
 
 * It would be more convenient if we were not obliged to provide IP address manually. Let's implement another route that would identify your public IP and after that redirected you to '/api/locate/{ip}' route. Let's start by creating a static file in 'src/main/resources' dir:
   ```html
@@ -158,6 +159,31 @@ In this episode we:
 
 * Let's run the service to make sure that the new route works as expected http://localhost:8080/api/locate
 
+## JSON Handling
+
+* Let's change the service so that it returned json messages rather than plain text. Let's start by adding a new case class `Location` to the package object:
+  ```
+  case class Location(ip: String, countryCode: String)
+  ```
+
+* Let's change `apiRoutes` from `AppRoutes` slightly:
+  ```
+  def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
+    val dsl = new Http4sDsl[F] {}
+    import dsl._
+    import org.http4s.circe._
+    import io.circe.syntax._
+    import io.circe.generic.auto._
+    HttpRoutes.of[F] {
+      case GET -> Root / "api" / "locate" / ip => RipeService.find(ip)(registry) match {
+        case Some(country) => Ok(Location(ip, country).asJson)
+        case None => NotFound()
+      }
+    }
+  }
+  ```
+
+## Wrap Up
 * Add the newly created files to the repo, commit and push the changes:
   ```
   cd $WORKSPACE_DIR/locator
