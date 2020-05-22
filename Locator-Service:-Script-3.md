@@ -76,3 +76,11 @@
   ```
 
 * Now we can start the app and see that the service is able to service requests http://localhost:8080/api/locate/109.41.0.201
+
+* Add the newly created files to the repo, commit and push the changes:
+  ```
+  cd $WORKSPACE_DIR/locator
+  git add .
+  git commit -m "LOCATOR-3: Implemented apiRoute that serves loopup requests"
+  git push --set-upstream origin LOCATOR-3
+  ```
