@@ -87,6 +87,71 @@
   </head><body></body>
   ```
 
+* Let's add `staticFilesRoute` to `AppRoutes` object:
+  ```scala
+  def staticFilesRoute[F[_] : Sync : Monad : ContextShift](blocker: Blocker): HttpRoutes[F] = {
+    val dsl = new Http4sDsl[F] {}
+    import dsl._
+    HttpRoutes.of[F] {
+      case request @ GET -> Root / "api" / "locate" =>
+        StaticFile.fromResource("index.html", blocker, Some(request))
+          .map(_.putHeaders(Header("Content-Type", "text/html; charset=UTF-8")))
+          .getOrElseF(NotFound())
+    }
+  }
+  ```
+
+* Let's add the newly defined route to `AppServer`:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{Blocker, ConcurrentEffect, ContextShift, Timer}
+  import fs2.Stream
+  import org.http4s.server.blaze.BlazeServerBuilder
+  import org.http4s.implicits._
+  import cats.syntax.semigroupk._
+  import AppRoutes._
+
+  object AppServer {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig)(blocker: Blocker): Stream[F, Nothing] = {
+      for {
+        registry <- RipeService[F](ripeConfig).load
+        routes = monitoringRoutes[F] <+> staticFilesRoute(blocker) <+> apiRoutes[F](registry)
+        exitCode <- BlazeServerBuilder[F]
+          .bindHttp(8080, "0.0.0.0")
+          .withHttpApp(routes.orNotFound)
+          .serve
+      } yield exitCode
+    }.drain
+  }
+  ```
+
+* And finally we need to change `Main` as the signature of function `stream` now requires a `Blocker`:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{Blocker, ExitCode, IO, IOApp}
+  import cats.syntax.functor._
+
+  object Main extends IOApp {
+    val ripeConfig: RipeConfig = RipeConfig(
+      path = "/pub/stats/ripencc/delegated-ripencc-latest",
+      host = "ftp.ripe.net", port = 21,
+      user = "anonymous", pass = ""
+    )
+
+    override def run(args: List[String]): IO[ExitCode] = Blocker[IO].use { blocker =>
+      AppServer
+        .stream[IO](ripeConfig)(blocker)
+        .compile
+        .drain
+        .as(ExitCode.Success)
+    }
+  }
+  ```
+
+* Let's run the service to make sure that the new route works as expected http://localhost:8080/api/locate
+
 * Add the newly created files to the repo, commit and push the changes:
   ```
   cd $WORKSPACE_DIR/locator
