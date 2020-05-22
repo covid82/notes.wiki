@@ -206,7 +206,7 @@ In this episode we:
   ```
 
 * And use it in `AppRoutes.apiRoutes`:
-  ```
+  ```scala
   def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
