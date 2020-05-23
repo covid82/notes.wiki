@@ -103,7 +103,7 @@ In this episode we:
       case request @ GET -> Root / "api" / "locate" =>
         StaticFile.fromResource("index.html", blocker, Some(request))
           .map(_.putHeaders(Header("Content-Type", "text/html; charset=UTF-8")))
-          .getOrElseF(NotFound())
+          .getOrElseF(NotFound("Not Found"))
     }
   }
   ```
@@ -177,7 +177,7 @@ In this episode we:
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / ip => RipeService.find(ip)(registry) match {
         case Some(country) => Ok(Location(ip, country).asJson)
-        case None => NotFound()
+        case None => NotFound("Not Found")
       }
     }
   }
@@ -211,7 +211,7 @@ In this episode we:
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / InetAddressVar(ip) => RipeService.find(ip)(registry) match {
         case Some(country) => Ok(Location(ip, country).asJson)
-        case None => NotFound()
+        case None => NotFound("Not Found")
       }
     }
   }
