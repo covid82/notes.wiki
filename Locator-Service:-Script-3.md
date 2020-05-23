@@ -189,20 +189,15 @@ In this episode we:
 
 * Let's try this one http://localhost:8080/api/locate/xxx it gives `500` which is a server error. It's not nice.
 
-* Let's fix it by adding a type constraint to parameter `ip`. First let's implement `InetAddressVar`:
-  ```
-  class PathVar[A](cast: String => Try[A]) {
-    def unapply(str: String): Option[A] =
-      if (!str.isEmpty)
-        cast(str).toOption
-      else
-        None
-  }
+## Path Extractors
 
-  object InetAddressVar extends PathVar(str => Try{
-    InetAddress.getByName(str)
-    str
-  })
+* Let's fix it by implementing an extractor for parameter `ip`:
+  ```
+  object InetAddressVar {
+    def unapply(str: String): Option[String] = if (str.isEmpty) None else {
+      Try(InetAddress.getByName(str)).map(_ => str).toOption
+    }
+  }
   ```
 
 * And use it in `AppRoutes.apiRoutes`:
@@ -222,7 +217,7 @@ In this episode we:
   }
   ```
 
-* Let's restart the service and try again http://localhost:8080/api/locate/xxx. Now it gives us `404` as expected.
+* Let's restart the service and try again http://localhost:8080/api/locate/xxx. Now it gives us `Not Found`.
 
 ## Wrap Up
 * Add the newly created files to the repo, commit and push the changes:
