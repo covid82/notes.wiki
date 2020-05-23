@@ -217,7 +217,7 @@ In this episode we:
   }
   ```
 
-* Let's restart the service and try again http://localhost:8080/api/locate/xxx. Now it gives us `Not Found`.
+* Let's restart the service and try again http://localhost:8080/api/locate/xxx. Now it gives us `404` Not Found.
 
 ## Wrap Up
 * Add the newly created files to the repo, commit and push the changes:
