@@ -84,7 +84,7 @@ In this episode we:
 
 ## Static Files
 
-* It would be more convenient if we were not obliged to provide IP address manually. Let's implement another route that would identify your public IP and after that redirected you to '/api/locate/{ip}' route. Let's start by creating a static file in 'src/main/resources' dir:
+* It would be more convenient if we were not obliged to provide IP address manually. Let's implement another route that would identify your public IP and after that redirected you to '/api/locate/{ip}' route. Let's start by creating a static file `index.html` in 'src/main/resources' dir:
   ```html
   <html lang="javascript"><head><script type="application/javascript">
     function locate(json) {
