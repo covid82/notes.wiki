@@ -199,6 +199,9 @@ In this episode we:
 
 * Let's fix it by implementing an extractor for parameter `ip`:
   ```scala
+  import scala.util.Try
+  import java.net.InetAddress
+
   object InetAddressVar {
     def unapply(str: String): Option[String] = if (str.isEmpty) None else {
       Try(InetAddress.getByName(str)).map(_ => str).toOption
