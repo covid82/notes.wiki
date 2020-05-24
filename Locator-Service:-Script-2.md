@@ -294,3 +294,5 @@ In this episode we:
   git commit -m "LOCATOR-2: Implemented initial version of RIPE inegration with the service"
   git push --set-upstream origin LOCATOR-2
   ```
+
+* Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
