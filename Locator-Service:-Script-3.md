@@ -31,7 +31,7 @@ In this episode we:
   }
   ```
 
-* Now let add function `find` to `RipeService` companion class and use our `binarySearch`:
+* Now let add function `find` to `RipeService` **companion object** and use our `binarySearch`:
   ```scala
   def find[F[_]](ip: String)(registry: IpRegistry): Option[String] = {
     import cats.instances.bigInt._
@@ -41,6 +41,8 @@ In this episode we:
 
 * Let's add `apiRoutes` function to `AppRoutes`:
   ```scala
+  import cats.effect.{Effect, ContextShift, Timer}
+
   def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
