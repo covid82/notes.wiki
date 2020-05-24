@@ -32,7 +32,7 @@ In this episode we:
 
 * Switch dir and remove unused files:
   ```
-  cd locator
+  cd $WORKSPACE_DIR/locator
   rm -rf src/main/scala/*
   rm -rf src/main/resources/META-INF
   rm -rf src/test/scala/*
