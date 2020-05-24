@@ -101,6 +101,7 @@ In this episode we:
   import cats.Monad
   import cats.effect.Blocker
   import org.http4s.{StaticFile, Header}
+
   def staticFilesRoute[F[_] : Sync : Monad : ContextShift](blocker: Blocker): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
