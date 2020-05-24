@@ -168,7 +168,7 @@ In this episode we:
 ## JSON Handling
 
 * Let's change the service so that it returned json messages rather than plain text. Let's start by adding a new case class `Location` to the package object:
-  ```
+  ```scala
   case class Location(ip: String, countryCode: String)
   ```
 
