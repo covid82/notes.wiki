@@ -140,7 +140,7 @@ In this episode we:
   ```
 
 * Now we have to configure Jaeger client for which we need to add the following env variables to `values.yaml`:
-  ```yalm
+  ```yaml
   env:
     JAEGER_SAMPLER_TYPE: const
     JAEGER_SAMPLER_PARAM: 1
