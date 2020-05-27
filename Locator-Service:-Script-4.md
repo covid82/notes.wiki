@@ -78,7 +78,7 @@ In this episode we:
   ```
 
 * Let's configure Jaeger entory point in object `Main`:
-  ```
+  ```scala
   def entryPoint[F[_] : Sync]: Resource[F, EntryPoint[F]] = Jaeger.entryPoint[F]("locator") { conf =>
     Sync[F].delay(conf
       .withSampler(SamplerConfiguration.fromEnv())
@@ -89,7 +89,7 @@ In this episode we:
   ```
 
 * And change function `run` to use the entry point (let's make both entryPoint and blocker implicit):
-  ```
+  ```scala
   import cats.syntax.apply._
 
   override def run(args: List[String]): IO[ExitCode] =
@@ -105,7 +105,7 @@ In this episode we:
   ```
 
 * Now we need to change the signature of function `stream` in object `AppServer` by adding an `entryPoint` and making both `blocker` and `entryPoint` implicit arguments:
-  ```
+  ```scala
   def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig)(implicit
     blocker: Blocker,
     entryPoint: EntryPoint[F]
@@ -113,7 +113,7 @@ In this episode we:
   ```
 
 * And, finally, let's use the entry point in `ApiRoutes`:
-  ```
+  ```scala
   import cats.effect.{Effect, ContextShift, Timer}
   import natchez.EntryPoint
 
@@ -140,7 +140,7 @@ In this episode we:
   ```
 
 * Now we have to configure Jaeger client for which we need to add the following env variables to `values.yaml`:
-  ```
+  ```yalm
   env:
     JAEGER_SAMPLER_TYPE: const
     JAEGER_SAMPLER_PARAM: 1
