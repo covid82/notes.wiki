@@ -4,8 +4,6 @@ In this episode we:
 
 # Script 4
 
-* Switch to master branch, pull changes and create a new git branch LOCATOR-4 from master;
-
 ## Jaeger Installation
 
 * Login to AWS and make sure K8S cluster is running;
@@ -54,6 +52,8 @@ In this episode we:
   ```
 
 ## Add Tracering to App
+
+* Switch to master branch, pull changes and create a new git branch LOCATOR-4 from master;
 
 * Export work space directory path:
   ```
