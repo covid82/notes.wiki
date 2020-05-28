@@ -4,14 +4,11 @@ In this episode we:
 
 # Script 4
 
-* Export work space directory path:
-  ```
-  export WORKSPACE_DIR=$HOME/dev/workspaces
-  ```
-
 * Switch to master branch, pull changes and create a new git branch LOCATOR-4 from master;
 
 ## Jaeger Installation
+
+* Login to AWS and make sure K8S cluster is running;
 
 * Initialize `helm`, add `jaeger1 repository and update the repos:
   ```
@@ -57,6 +54,11 @@ In this episode we:
   ```
 
 ## Add Tracering to App
+
+* Export work space directory path:
+  ```
+  export WORKSPACE_DIR=$HOME/dev/workspaces
+  ```
 
 * We will need a Natchez library. So let's update build.sbt:
   ```
