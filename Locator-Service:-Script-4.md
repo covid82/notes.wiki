@@ -137,7 +137,7 @@ In this episode we:
           case Some(country) =>
             span.put("ip" -> ip, "country" -> country) *> Ok(Location(ip, country))
           case None =>
-            span.put("" -> "") *> NotFound("Not Found")
+            span.put("ip" -> ip) *> NotFound("Not Found")
         }
       }
     }
