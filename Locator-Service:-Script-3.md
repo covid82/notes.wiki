@@ -213,8 +213,7 @@ In this episode we:
   def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
-    import org.http4s.circe._
-    import io.circe.syntax._
+    import org.http4s.circe.CirceEntityEncoder._
     import io.circe.generic.auto._
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / InetAddressVar(ip) => RipeService.find(ip)(registry) match {
