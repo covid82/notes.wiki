@@ -81,6 +81,10 @@ In this episode we:
 
 * Let's configure Jaeger entory point in object `Main`:
   ```scala
+  import cats.effect.{Sync, Resource}
+  import natchez.EntryPoint
+  import natchez.jaeger.Jaeger
+  import io.jaegertracing.Configuration.{SamplerConfiguration,ReporterConfiguration}
   def entryPoint[F[_] : Sync]: Resource[F, EntryPoint[F]] = Jaeger.entryPoint[F]("locator") { conf =>
     Sync[F].delay(conf
       .withSampler(SamplerConfiguration.fromEnv())
