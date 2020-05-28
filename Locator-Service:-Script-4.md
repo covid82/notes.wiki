@@ -128,15 +128,13 @@ In this episode we:
   ): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
-    import org.http4s.circe._
-    import io.circe.syntax._
+    import org.http4s.circe.CirceEntityEncoder._
     import io.circe.generic.auto._
-    import cats.syntax.apply._
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / InetAddressVar(ip) => entryPoint.root("locate").use { span =>
         RipeService.find(ip)(registry) match {
           case Some(country) =>
-            span.put("ip" -> ip, "country" -> country) *> Ok(Location(ip, country).asJson)
+            span.put("ip" -> ip, "country" -> country) *> Ok(Location(ip, country))
           case None =>
             span.put("" -> "") *> NotFound("Not Found")
         }
