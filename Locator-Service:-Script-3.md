@@ -180,9 +180,10 @@ In this episode we:
     import org.http4s.circe._
     import io.circe.syntax._
     import io.circe.generic.auto._
+    import org.http4s.circe.CirceEntityEncoder._
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / ip => RipeService.find(ip)(registry) match {
-        case Some(country) => Ok(Location(ip, country).asJson)
+        case Some(country) => Ok(Location(ip, country))
         case None => NotFound("Not Found")
       }
     }
