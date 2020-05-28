@@ -60,7 +60,7 @@ In this episode we:
 
 * Switch to master branch, pull changes and create a new git branch LOCATOR-4 from master;
 
-* We will need a Natchez library. So let's update build.sbt:
+* We will need a Natchez library. So let's update `build.sbt`:
   ```
     val NatchezVersion = "0.0.10"
 
