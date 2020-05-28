@@ -130,6 +130,7 @@ In this episode we:
     import dsl._
     import org.http4s.circe.CirceEntityEncoder._
     import io.circe.generic.auto._
+    import cats.syntax.apply._
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / InetAddressVar(ip) => entryPoint.root("locate").use { span =>
         RipeService.find(ip)(registry) match {
