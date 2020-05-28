@@ -53,12 +53,12 @@ In this episode we:
 
 ## Add Tracering to App
 
-* Switch to master branch, pull changes and create a new git branch LOCATOR-4 from master;
-
 * Export work space directory path:
   ```
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
+
+* Switch to master branch, pull changes and create a new git branch LOCATOR-4 from master;
 
 * We will need a Natchez library. So let's update build.sbt:
   ```
