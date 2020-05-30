@@ -85,6 +85,7 @@ In this episode we:
   import natchez.EntryPoint
   import natchez.jaeger.Jaeger
   import io.jaegertracing.Configuration.{SamplerConfiguration,ReporterConfiguration}
+
   def entryPoint[F[_] : Sync]: Resource[F, EntryPoint[F]] = Jaeger.entryPoint[F]("locator") { conf =>
     Sync[F].delay(conf
       .withSampler(SamplerConfiguration.fromEnv())
@@ -112,6 +113,8 @@ In this episode we:
 
 * Now we need to change the signature of function `stream` in object `AppServer` by adding an `entryPoint` and making both `blocker` and `entryPoint` implicit arguments:
   ```scala
+  import natchez.EntryPoint
+
   def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig)(implicit
     blocker: Blocker,
     entryPoint: EntryPoint[F]
