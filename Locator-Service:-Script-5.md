@@ -50,7 +50,7 @@ Let's slightly refactor `RipeService`...
   }
   ```
 
-* Now we have two functions and both depend on `registryRef` so let's make it class level field. After we apply this change to `RipeService` and slightly organize imports the class should look like this:
+* Now we have two functions and both depend on `registryRef` so let's make it class level field (and also let's make RipeService a case class in which case we may remove companion object). After we apply this change to `RipeService` and slightly organize imports the class should look like this:
   ```scala
   package org.covid82.locator
 
@@ -61,7 +61,7 @@ Let's slightly refactor `RipeService`...
   import cats.syntax.functor._
   import cats.instances.bigInt._
 
-  class RipeService[F[_] : Effect : ContextShift : Timer](
+  case class RipeService[F[_] : Effect : ContextShift : Timer](
     ripeConfig: RipeConfig,
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
@@ -83,10 +83,6 @@ Let's slightly refactor `RipeService`...
       case None => Option.empty[String]
       case Some(registry) => binarySearch(registry)(RipeRecord.ipToBigInt(ip))
     }
-  }
-
-  object RipeService {
-    def apply[F[_] : Effect : ContextShift : Timer](config: RipeConfig) = new RipeService[F](config)
   }
   ```
 
@@ -118,3 +114,37 @@ Let's slightly refactor `RipeService`...
       }
     }
   ```
+
+* Now we have everything to implement `reload` endpoint:
+  ```
+      case POST -> Root / "api" / "load" => entryPoint.root("load").use { span =>
+        ripeService.load.flatMap { size =>
+          span.put("registrySize" -> size) *> Ok(s"Loaded $size records")
+        }
+      }
+  ```
+
+* While we are in `AppRoutes` let's modify `monitoringRoutes`. In order to do that we need to apply the following changes:
+  * replace both `Defer` and `Applicative` evidences with `Sync`;
+  * add argument `ripeService: SignallingRef[F, Option[IpRegistry]]`;
+  * replace `Ok("The application is running")` with a piece of code that checks if `registry` has been initialized or not;
+
+  Here is what the code should look like:
+  ```scala
+    import cats.effect.Sync
+    import cats.syntax.flatMap._
+
+    def monitoringRoutes[F[_] : Sync](ripeService: RipeService[F]): HttpRoutes[F] = {
+      val dsl = new Http4sDsl[F] {}
+      import dsl._
+      HttpRoutes.of[F] {
+        case GET -> Root / "health" =>
+          ripeService.registryRef.get.flatMap {
+            case None => ServiceUnavailable()
+            case Some(registry) => Ok(s"Registry size: ${registry.size}")
+          }
+      }
+    }
+  ```
+
+* ???:
