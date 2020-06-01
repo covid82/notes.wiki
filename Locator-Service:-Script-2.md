@@ -304,3 +304,7 @@ In this episode we:
   ```
 
 * Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
+
+# What's Next?
+
+[Locator-Service:-Script-3](https://github.com/covid82/notes/wiki/Locator-Service:-Script-3)
