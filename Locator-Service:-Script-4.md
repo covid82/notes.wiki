@@ -121,7 +121,7 @@ In this episode we:
   ): Stream[F, Nothing] = ...
   ```
 
-* And, finally, let's use the entry point in `ApiRoutes`:
+* And, finally, let's use the entry point in `AppRoutes`:
   ```scala
   import cats.effect.{Effect, ContextShift, Timer}
   import natchez.EntryPoint
