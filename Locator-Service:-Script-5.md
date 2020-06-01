@@ -116,7 +116,7 @@ Let's slightly refactor `RipeService`...
   ```
 
 * Now we have everything to implement `reload` endpoint:
-  ```
+  ```scala
       case POST -> Root / "api" / "load" => entryPoint.root("load").use { span =>
         ripeService.load.flatMap { size =>
           span.put("registrySize" -> size) *> Ok(s"Loaded $size records")
@@ -148,7 +148,7 @@ Let's slightly refactor `RipeService`...
   ```
 
 * Let's quickly add tracing to `staticFileRoute`:
-  ```
+  ```scala
   def staticFilesRoute[F[_] : Sync : Monad : ContextShift](blocker: Blocker)(implicit
     entryPoint: EntryPoint[F]
   ): HttpRoutes[F] = {
