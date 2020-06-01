@@ -147,6 +147,24 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
+* Let's quickly add tracing to `staticFileRoute`:
+  ```
+  def staticFilesRoute[F[_] : Sync : Monad : ContextShift](blocker: Blocker)(implicit
+    entryPoint: EntryPoint[F]
+  ): HttpRoutes[F] = {
+    val dsl = new Http4sDsl[F] {}
+    import dsl._
+    HttpRoutes.of[F] {
+      case request @ GET -> Root / "api" / "locate" => entryPoint.root("index").use { _ =>
+        StaticFile.fromResource("index.html", blocker, Some(request))
+          .map(_.putHeaders(Header("Content-Type", "text/html; charset=UTF-8")))
+          .getOrElseF(NotFound("Not Found"))
+      }
+    }
+  }
+  ```
+
+
 * Now let's open `AppServer` and fix it. We need to do the following steps:
   * add argument `registryRef: SignallingRef[F, Option[IpRegistry]]`;
   * create a `RipeService` instance in the for comprehention `ripeService <- Stream(RipeService[F](ripeConfig, registryRef))`;
