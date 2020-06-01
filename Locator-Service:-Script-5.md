@@ -201,6 +201,6 @@ Let's slightly refactor `RipeService`...
   ```
   cd $WORKSPACE_DIR/locator
   git add .
-  git commit -m "LOCATOR-3: Implemented apiRoute that serves country lookup requests"
+  git commit -m "LOCATOR-5: Implemented reload functionality"
   git push --set-upstream origin LOCATOR-5
   ```
