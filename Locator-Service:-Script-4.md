@@ -170,3 +170,7 @@ In this episode we:
   * go to http://jaeger.covid82.org;
   * then go to http://jx-locator.jx-staging.covid82.org/api/locate;
   * go back to http://jaeger.covid82.org and force refresh the page select `locator` and press `search` button. Voila! You should see the trace record!
+
+# What's Next?
+
+[Locator-Service:-Script-5](https://github.com/covid82/notes/wiki/Locator-Service:-Script-5)
