@@ -98,6 +98,7 @@ In this episode we:
 
 * Let's run it.
   > If you have an error saying that `RipeRegistryDownloader ` is not found please restart Idea. It should resolve the problem.
+
   The app should print something like this:
   ```
   2|ripencc|1589925599|139432|19830705|20200519|+0200
