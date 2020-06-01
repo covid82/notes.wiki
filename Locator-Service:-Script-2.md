@@ -3,7 +3,7 @@ In this episode we:
 
 # Script 2
 
-* Export work space directory path:
+* Export workspace directory path:
   ```
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
