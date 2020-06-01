@@ -53,7 +53,7 @@ In this episode we:
 
 ## Add Tracering to App
 
-* Export work space directory path:
+* Export workspace directory path:
   ```
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
