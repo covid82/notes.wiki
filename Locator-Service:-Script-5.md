@@ -178,3 +178,21 @@ Let's slightly refactor `RipeService`...
       } yield exitCode
     }.drain
   ```
+
+* Now let's update `Main` object:
+  ```
+  import fs2.concurrent.SignallingRef
+
+  override def run(args: List[String]): IO[ExitCode] =
+    Blocker[IO].use { implicit blocker =>
+      entryPoint[IO].use { implicit entryPoint =>
+        SignallingRef[IO, Option[IpRegistry]](Option.empty).flatMap { registryRef =>
+          AppServer
+            .stream[IO](ripeConfig, registryRef)
+            .compile
+            .drain
+            .as(ExitCode.Success)
+        }
+      }
+    }
+  ```
