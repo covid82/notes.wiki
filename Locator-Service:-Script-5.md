@@ -90,7 +90,31 @@ Let's slightly refactor `RipeService`...
   }
   ```
 
-* Let's go to `AppRoutes` and update function `apiRoutes` a bit:
-  ```
-  
+* Let's go to `AppRoutes` and update function `apiRoutes` a bit. We need to do the following changes:
+  * replace argument `registry: IpRegistry` with `ripeService: RipeService[F]`;
+  * replace `RipeService.find(ip)(registry)` with `ripeService.find(ip)`;
+  * replace pattern matching with flatMap for which we need to import `cats.syntax.flatMap._`;
+
+  After we have applied the changes the class should look like this:
+  ```scala
+    def apiRoutes[F[_] : Effect : ContextShift : Timer](ripeService: RipeService[F])(implicit
+      entryPoint: EntryPoint[F]
+    ): HttpRoutes[F] = {
+      val dsl = new Http4sDsl[F] {}
+      import dsl._
+      import org.http4s.circe.CirceEntityEncoder._
+      import io.circe.generic.auto._
+      import cats.syntax.apply._
+      import cats.syntax.flatMap._
+      HttpRoutes.of[F] {
+        case GET -> Root / "api" / "locate" / InetAddressVar(ip) => entryPoint.root("locate").use { span =>
+          ripeService.find(ip).flatMap {
+            case Some(country) =>
+              span.put("ip" -> ip, "country" -> country) *> Ok(Location(ip, country))
+            case None =>
+              span.put("ip" -> ip) *> NotFound("Not Found")
+          }
+        }
+      }
+    }
   ```
