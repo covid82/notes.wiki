@@ -99,7 +99,7 @@ In this episode we:
 * Let's add `staticFilesRoute` to `AppRoutes` object:
   ```scala
   import cats.Monad
-  import cats.effect.Blocker
+  import cats.effect.{Blocker, Sync}
   import org.http4s.{StaticFile, Header}
 
   def staticFilesRoute[F[_] : Sync : Monad : ContextShift](blocker: Blocker): HttpRoutes[F] = {
