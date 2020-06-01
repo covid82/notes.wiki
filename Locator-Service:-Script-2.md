@@ -10,6 +10,11 @@ In this episode we:
 
 * Switch to master branch, pull changes and create a new git branch LOCATOR-2 from master;
 
+* Open `Jenkinsfile` file, find `jx promote` and add `--no-wait=true --no-poll=true` so that the command look like this:
+  ```
+  sh "jx promote -b --all-auto --timeout 1h --no-wait=true --no-poll=true --version \$(cat ../../VERSION)"
+  ```
+
 * Let's create a package object in org.covid82.locator and create several type aliases:
   ```scala
   package org.covid82
