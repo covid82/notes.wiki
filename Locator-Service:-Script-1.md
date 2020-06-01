@@ -3,6 +3,11 @@ In this episode we:
 
 # Script 1
 
+* Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
+  ```
+  export LOCATOR_REPO_URL=<put your repo url here>
+  ```
+
 * Export workspace directory path:
   ```
   export WORKSPACE_DIR=$HOME/dev/workspaces
@@ -18,10 +23,6 @@ In this episode we:
   sbt new http4s/http4s.g8 --name=locator
   ```
 
-* Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
-  ```
-  export LOCATOR_REPO_URL=<put your repo url here>
-  ```
 * Setup git properties:
   ```
   git config --global user.email "<your email>"
