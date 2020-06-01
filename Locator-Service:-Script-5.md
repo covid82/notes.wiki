@@ -204,3 +204,5 @@ Let's slightly refactor `RipeService`...
   git commit -m "LOCATOR-5: Implemented reload functionality"
   git push --set-upstream origin LOCATOR-5
   ```
+
+* Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
