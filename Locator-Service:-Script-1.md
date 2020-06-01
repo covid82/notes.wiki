@@ -173,3 +173,7 @@ In this episode we:
 * Select repository 'locator'. This should trigger a build and deploy of the newly imported project.
 
 * Once the pipeline is complete open http://jx-locator.jx-staging.covid82.org/health in a browser;
+
+# What's Next?
+
+[Locator-Service:-Script-2](https://github.com/covid82/notes/wiki/Locator-Service:-Script-2)
