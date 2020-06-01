@@ -147,4 +147,34 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
-* ???:
+* Now let's open `AppServer` and fix it. We need to do the following steps:
+  * add argument `registryRef: SignallingRef[F, Option[IpRegistry]]`;
+  * create a `RipeService` instance in the for comprehention `ripeService <- Stream(RipeService[F](ripeConfig, registryRef))`;
+  * replace `registry <- RipeService[F](ripeConfig).load` with code that initiates registry load `_ <- Stream.eval(ripeService.load.start)` (we need to import `cats.effect.syntax.concurrent._` for `start` syntax);
+  * feed `ripeService` into `monitoringRoutes` and `apiRoutes`;
+
+  After the changes the code look like this:
+  ```
+    import fs2.concurrent.SignallingRef
+    import cats.effect.syntax.concurrent._
+
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](
+      ripeConfig: RipeConfig,
+      registryRef: SignallingRef[F, Option[IpRegistry]]
+    )(implicit
+      blocker: Blocker,
+      entryPoint: EntryPoint[F]
+    ): Stream[F, Nothing] = {
+      for {
+        ripeService <- Stream(RipeService[F](ripeConfig, registryRef))
+        _ <- Stream.eval(ripeService.load.start)
+        routes = monitoringRoutes[F](ripeService) <+>
+          staticFilesRoute(blocker) <+>
+          apiRoutes[F](ripeService)
+        exitCode <- BlazeServerBuilder[F]
+          .bindHttp(8080, "0.0.0.0")
+          .withHttpApp(routes.orNotFound)
+          .serve
+      } yield exitCode
+    }.drain
+  ```
