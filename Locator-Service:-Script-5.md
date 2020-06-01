@@ -154,7 +154,7 @@ Let's slightly refactor `RipeService`...
   * feed `ripeService` into `monitoringRoutes` and `apiRoutes`;
 
   After the changes the code look like this:
-  ```
+  ```scala
     import fs2.concurrent.SignallingRef
     import cats.effect.syntax.concurrent._
 
