@@ -196,3 +196,11 @@ Let's slightly refactor `RipeService`...
       }
     }
   ```
+
+* Add the newly created files to the repo, commit and push the changes:
+  ```
+  cd $WORKSPACE_DIR/locator
+  git add .
+  git commit -m "LOCATOR-3: Implemented apiRoute that serves country lookup requests"
+  git push --set-upstream origin LOCATOR-5
+  ```
