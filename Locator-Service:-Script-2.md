@@ -97,7 +97,7 @@ In this episode we:
   ```
 
 * Let's run it.
-  > If you have an error saying that `RipeRegistryDownloader ` is not found please restart Idea. It should resolve the problem.
+  > If you have an error saying that `RipeRegistryDownloader` is not found please restart Idea. It should resolve the problem.
 
   The app should print something like this:
   ```
