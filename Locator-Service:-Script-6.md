@@ -312,4 +312,58 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
-* ...
+* Let's create a very simple `AppRoutes` object:
+  ```scala
+  package org.covid82.registryloader
+
+  import cats.{Applicative, Defer}
+  import org.http4s.HttpRoutes
+  import org.http4s.dsl.Http4sDsl
+
+  object AppRoutes {
+    def monitoringRoute[F[_] : Defer : Applicative]: HttpRoutes[F] = {
+      val dsl = new Http4sDsl[F] {}
+      import dsl._
+      HttpRoutes.of {
+        case GET -> Root / "api" / "health" => Ok()
+      }
+    }
+  }
+  ```
+
+* And now let's put everything together:
+  ```
+  package org.covid82.registryloader
+
+  import cats.effect.{ExitCode, IO, IOApp}
+  import org.covid82.registryloader.AppRoutes.monitoringRoute
+  import org.http4s.server.blaze.BlazeServerBuilder
+  import org.http4s.implicits._
+
+  object Main extends IOApp {
+
+    val ripeConfig: RipeConfig = RipeConfig(
+      path = "/pub/stats/ripencc/delegated-ripencc-latest",
+      host = "ftp.ripe.net", port = 21,
+      user = "anonymous", pass = ""
+    )
+
+    override def run(args: List[String]): IO[ExitCode] = for {
+      (service, user, pass) <- IO.delay {
+        (sys.env("DB_SERVICE"), sys.env("DB_USER"), sys.env("DB_PASS"))
+      }
+      _ <- RegistryDownloader[IO](ripeConfig)
+          .loadRows
+          .through(RegistryPersister.persist(service, user, pass))
+          .compile
+          .drain
+          .start
+      _ <- BlazeServerBuilder[IO]
+          .bindHttp(host="0.0.0.0", port=8080)
+          .withHttpApp(monitoringRoute[IO].orNotFound)
+          .serve
+          .compile
+          .drain
+    } yield ExitCode.Success
+  }
+  ```
