@@ -377,3 +377,8 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Go to https://github.com/covid82/registry-loader, create pull request and merge the changes to `master`;
+
+* Import the project into jx:
+  ```
+  jx create import
+  ```
