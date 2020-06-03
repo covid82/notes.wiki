@@ -267,9 +267,9 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
     private def xa[F[_] : Async : ContextShift]: Aux[F, Unit] = Transactor.fromDriverManager[F](
       "org.postgresql.Driver",
-      "jdbc:postgresql://muddled-monkey-postgresql.jx.svc.cluster.local/ip_registry?protocolVersion=3&stringtype=unspecified&socketTimeout=300&tcpKeepAlive=true",
+      "jdbc:postgresql://persistence-postgresql.postgres-db.svc.cluster.local/registry?protocolVersion=3&stringtype=unspecified&socketTimeout=300&tcpKeepAlive=true",
       "postgres",
-      "JhOEUB7Dug",
+      "???",
       Blocker.liftExecutionContext(ExecutionContexts.synchronous)
     )
 
