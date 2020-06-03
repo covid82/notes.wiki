@@ -113,9 +113,9 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
 * Let's create a bunch of types and cases classes that we created for `locator-service` in the package object:
   ```
-  package org.covid82.registryloader
+  package org.covid82
 
-  package object loader {
+  package object registryloader {
     type CountryCode = String
     type IpRange = (BigInt, BigInt)
     type IpRecord = (IpRange, CountryCode)
