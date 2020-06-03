@@ -325,7 +325,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       val dsl = new Http4sDsl[F] {}
       import dsl._
       HttpRoutes.of {
-        case GET -> Root / "api" / "health" => Ok()
+        case GET -> Root / "health" => Ok()
       }
     }
   }
