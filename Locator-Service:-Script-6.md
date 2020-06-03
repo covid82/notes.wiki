@@ -97,7 +97,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 * Create package `org.covid82.registryloader`;
 
 * Create object `Main`:
-  ```
+  ```scala
   package org.covid82.registryloader
 
   import cats.effect.{IOApp, IO, ExitCode}
@@ -105,14 +105,14 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   object Main extends IOApp {
     override def run(args: List[String]): IO[ExitCode] = {
 	  ???
-	}
+    }
   }
   ```
 
 * Let's create a package object;
 
 * Let's create a bunch of types and cases classes that we created for `locator-service` in the package object:
-  ```
+  ```scala
   package org.covid82
 
   package object registryloader {
@@ -181,7 +181,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Now let's create `RipeRegistryDownloader`:
-  ```
+  ```scala
   package org.covid82.registryloader
 
   import java.util.concurrent.{ExecutorService, Executors}
