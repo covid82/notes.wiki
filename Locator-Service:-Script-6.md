@@ -303,7 +303,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       user: String,
       pass: String
     ): Pipe[F, RipeRecord, RipeRecord] = in => Stream.eval[F, Int] {
-      (drop, create).mapN(_ + _).transact(xa[F])
+      (drop, create).mapN(_ + _).transact(xa[F](service, user, pass))
     }.drain ++ in.chunkN(8096).map(_.toList).evalMap { rows =>
       Update[RipeRecord](insert)
         .updateMany(rows)
