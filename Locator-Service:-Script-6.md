@@ -332,7 +332,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * And now let's put everything together:
-  ```
+  ```scala
   package org.covid82.registryloader
 
   import cats.effect.{ExitCode, IO, IOApp}
