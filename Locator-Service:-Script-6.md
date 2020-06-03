@@ -1,4 +1,4 @@
-In this episonde we will persist IP registry into RDBMS!
+In this episode we will persist IP registry into RDBMS!
 
 # Script 6:
 
