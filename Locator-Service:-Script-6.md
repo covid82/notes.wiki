@@ -382,3 +382,5 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
   jx create import
   ```
+
+* Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
