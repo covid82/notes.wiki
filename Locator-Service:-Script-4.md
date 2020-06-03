@@ -34,13 +34,13 @@ In this episode we:
 
 * Create namespace where we will install jaeger to:
   ```
-  kubectl create namespace jaeger
+  kubectl create namespace tracing
   ```
 
 * Install `jaeger`:
   ```
   helm install jaegertracing/jaeger --name jaeger \
-                                    --namespace jaeger \
+                                    --namespace tracing \
                                     --set query.ingress.enabled=true \
                                     --set query.ingress.hosts[0]=jaeger.covid82.org \
                                     --set cassandra.config.max_heap_size=1024M \
@@ -153,7 +153,7 @@ In this episode we:
     JAEGER_SAMPLER_TYPE: const
     JAEGER_SAMPLER_PARAM: 1
     JAEGER_REPORTER_LOG_SPANS: true
-    JAEGER_ENDPOINT: "http://jaeger-collector.jaeger.svc.cluster.local:14268/api/traces"
+    JAEGER_ENDPOINT: "http://jaeger-collector.tracing.svc.cluster.local:14268/api/traces"
   ```
 
 * Add the newly created files to the repo, commit and push the changes:
