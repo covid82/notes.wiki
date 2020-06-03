@@ -198,7 +198,7 @@ Let's slightly refactor `RipeService`...
   ```
 
 * Now let's update `Main` object:
-  ```
+  ```scala
   import fs2.concurrent.SignallingRef
 
   override def run(args: List[String]): IO[ExitCode] =
