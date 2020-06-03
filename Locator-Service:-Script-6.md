@@ -367,3 +367,13 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     } yield ExitCode.Success
   }
   ```
+
+* Commit the changes:
+  ```
+  cd $WORKSPACE_DIR/registry-loader
+  git add .
+  git commit -m "REGISTRY-LOADER-1: Introduced doobie"
+  git push --set-upstream origin REGISTRY-LOADER-1
+  ```
+
+* Go to https://github.com/covid82/locator, create pull request and merge the changes to `master`;
