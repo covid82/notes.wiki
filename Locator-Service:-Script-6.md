@@ -249,7 +249,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
-* Now let's create `RegistyPersister`:
+* Now let's create `RegistryPersister`:
   ```scala
   package org.covid82.registryloader
 
