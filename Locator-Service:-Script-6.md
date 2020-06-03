@@ -32,5 +32,6 @@ Let's start with installing Postgres into our cluster!
 * Verify the installation by connecting to the database:
   ```
   export POSTGRES_PASSWORD=$(kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode)
-  kubectl port-forward --namespace postgres-db svc/persistence-postgresql 5432:5432 & PGPASSWORD="$POSTGRES_PASSWORD" psql --host 127.0.0.1 -U postgres -d postgres -p 5432
+  nohup kubectl port-forward --namespace postgres-db svc/persistence-postgresql 5432:5432 &
+  PGPASSWORD="$POSTGRES_PASSWORD" psql --host 127.0.0.1 -U postgres -d postgres -p 5432
   ```
