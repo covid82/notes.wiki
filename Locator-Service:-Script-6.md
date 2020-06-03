@@ -21,7 +21,7 @@ Let's start with installing Postgres into our cluster!
 
 * Install Postgres:
   ```
-  helm install bitnami/postgresql --name persistence --namespace postgres-db
+  helm install bitnami/postgresql postgres-db --namespace persistence
   ```
 
 * Install `psql`:
@@ -31,8 +31,8 @@ Let's start with installing Postgres into our cluster!
 
 * Verify the installation by connecting to the database:
   ```
-  export POSTGRES_PASSWORD=$(kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode)
-  nohup kubectl port-forward --namespace postgres-db svc/persistence-postgresql 5432:5432 &
+  export POSTGRES_PASSWORD=$(kubectl get secret --namespace persistence postgres-db -o jsonpath="{.data.postgresql-password}" | base64 --decode)
+  nohup kubectl port-forward --namespace persistence svc/postgres-db 5432:5432 &
   PGPASSWORD="$POSTGRES_PASSWORD" psql --host 127.0.0.1 -U postgres -d postgres -p 5432
   ```
 
@@ -384,3 +384,12 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
+
+* Add env variables to `values.yaml`:
+  Note that you should replace ??? with the output of the following command: ` kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode && echo ""`
+  ```
+  env:
+    DB_SERVICE: postgres-db.persistence.svc.cluster.local
+    DB_USER: postgres
+    DB_PASS: ???
+  ```
