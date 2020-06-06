@@ -384,15 +384,20 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     }
 
     override def run(args: List[String]): IO[ExitCode] = for {
-      (service, user, pass) <- IO.delay {
+      (service, user, pass, delay) <- IO.delay {
         val service = sys.env.getOrElse("DB_SERVICE", "localhost:5432")
         val user = sys.env.getOrElse("DB_USER", "postgres")
         val pass = sys.env.getOrElse("DB_PASS", "postgres")
-        (service, user, pass)
+        val delay = sys.env.getOrElse("LOAD_FREQUENCY", "5minutes")
+        (service, user, pass, delay)
       }
       _ <- {
+        import scala.util.Try
         val loadAndPersist = load[IO](service, user, pass)
-        val stream = loadAndPersist ++ Stream.awakeEvery[IO](1.minutes) *> loadAndPersist
+        val duration = Try(Duration(delay))
+          .map(duration => FiniteDuration(duration.length, duration.unit))
+          .getOrElse(1.day)
+        val stream = loadAndPersist ++ Stream.awakeEvery[IO](duration) *> loadAndPersist
         stream.drain.attempt.flatMap {
           case Left(throwable) => Stream.eval(IO.delay(println("error: " + throwable)))
           case Right(value) => Stream(value)
