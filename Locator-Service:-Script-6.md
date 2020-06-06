@@ -294,21 +294,20 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
               )
                """.update.run
 
-    private val insert = """
-                           | insert into row (registry, cc, typ, start, value, date, status, extensions)
-                           | values (?, ?, ?, ?, ?, ?, ?, ?)""".stripMargin
+    private val insert =
+      """
+        | insert into row (registry, cc, typ, start, value, date, status, extensions)
+        | values (?, ?, ?, ?, ?, ?, ?, ?)""".stripMargin
 
     def persist[F[_] : Async : ContextShift](
       service: String,
       user: String,
       pass: String
-    ): Pipe[F, RipeRecord, RipeRecord] = in => Stream.eval[F, Int] {
+    ): Pipe[F, RipeRecord, Int] = in => Stream.eval[F, Int] {
       (drop, create).mapN(_ + _).transact(xa[F](service, user, pass))
-    }.drain ++ in.chunkN(8096).map(_.toList).evalMap { rows =>
-      Update[RipeRecord](insert)
-        .updateMany(rows)
-        .transact(xa[F](service, user, pass))
-    } *> in
+    } *> in.chunkN(8096).map(_.toList).evalMap { rows =>
+      Update[RipeRecord](insert).updateMany(rows).transact(xa[F](service, user, pass))
+    }
   }
   ```
 
@@ -335,10 +334,14 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```scala
   package org.covid82.registryloader
 
-  import cats.effect.{ExitCode, IO, IOApp}
+  import cats.effect.{ExitCode, IO, IOApp, Sync}
+  import cats.kernel.Monoid
   import org.covid82.registryloader.AppRoutes.monitoringRoute
+  import org.covid82.registryloader.RegistryPersister.persist
   import org.http4s.server.blaze.BlazeServerBuilder
   import org.http4s.implicits._
+  import fs2.Stream._
+  import cats.kernel.instances.int.catsKernelStdGroupForInt
 
   object Main extends IOApp {
 
@@ -348,22 +351,54 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       user = "anonymous", pass = ""
     )
 
+    import scala.concurrent.duration._
+    import fs2.Stream
+    import cats.effect.{ConcurrentEffect, Timer, Async, ContextShift}
+    import cats.syntax.apply._
+
+    def server[F[_] : ConcurrentEffect : Timer]: Stream[F, Nothing] = BlazeServerBuilder[F]
+      .bindHttp(host = "0.0.0.0", port = 8080)
+      .withHttpApp(monitoringRoute[F].orNotFound)
+      .serve.drain
+
+    def log[F[_] : Sync](msg: String): Stream[F, Unit] = eval[F, Unit](Sync[F].delay(println(msg)))
+
+    def count[F[_], A](fa: Stream[F, A]): Stream[F, Int] = fa.foldMap(_ => 1)
+
+    def sum[F[_], A: Monoid](s: Stream[F, A]): Stream[F, A] = s.foldMonoid
+
+    def load[F[_] : Timer : Async : ContextShift](
+      service: String,
+      user: String,
+      pass: String
+    ): Stream[F, Unit] = {
+      val downloader = RegistryDownloader[F](ripeConfig)
+      log("started loading registry") *> {
+        val rows = downloader.loadRows
+        count(rows).flatMap(size => log(s"loaded $size records")) *> {
+          sum(rows.through(persist(service, user, pass))).flatMap { count =>
+            log(s"saved $count records into database")
+          }
+        }.drain
+      }
+    }
+
     override def run(args: List[String]): IO[ExitCode] = for {
       (service, user, pass) <- IO.delay {
-        (sys.env("DB_SERVICE"), sys.env("DB_USER"), sys.env("DB_PASS"))
+        val service = sys.env.getOrElse("DB_SERVICE", "localhost:5432")
+        val user = sys.env.getOrElse("DB_USER", "postgres")
+        val pass = sys.env.getOrElse("DB_PASS", "postgres")
+        (service, user, pass)
       }
-      _ <- RegistryDownloader[IO](ripeConfig)
-          .loadRows
-          .through(RegistryPersister.persist(service, user, pass))
-          .compile
-          .drain
-          .start
-      _ <- BlazeServerBuilder[IO]
-          .bindHttp(host="0.0.0.0", port=8080)
-          .withHttpApp(monitoringRoute[IO].orNotFound)
-          .serve
-          .compile
-          .drain
+      _ <- {
+        val loadAndPersist = load[IO](service, user, pass)
+        val stream = loadAndPersist ++ Stream.awakeEvery[IO](1.minutes) *> loadAndPersist
+        stream.drain.attempt.flatMap {
+          case Left(throwable) => Stream.eval(IO.delay(println("error: " + throwable)))
+          case Right(value) => Stream(value)
+        }.compile.drain
+      }.start
+      _ <- server[IO].compile.drain
     } yield ExitCode.Success
   }
   ```
