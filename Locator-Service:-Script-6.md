@@ -432,4 +432,5 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     DB_SERVICE: postgres-db-postgresql.persistence.svc.cluster.local
     DB_USER: postgres
     DB_PASS: ???
+    LOAD_FREQUENCY: 1day
   ```
