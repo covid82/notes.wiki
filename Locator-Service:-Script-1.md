@@ -115,13 +115,13 @@ In this episode we:
   import cats.effect.{ConcurrentEffect, Timer}
   import fs2.Stream
   import org.http4s.server.blaze.BlazeServerBuilder
-  import org.http4s.implicits._                                    // <==
+  import org.http4s.implicits._
 
   object AppServer {
     def stream[F[_] : ConcurrentEffect : Timer]: Stream[F, Nothing] = {
       BlazeServerBuilder[F]
         .bindHttp(8080, "0.0.0.0")
-        .withHttpApp(AppRoutes.monitoringRoutes[F].orNotFound)     // <==
+        .withHttpApp(AppRoutes.monitoringRoutes[F].orNotFound)
         .serve
     }.drain
   }
@@ -132,14 +132,14 @@ In this episode we:
   package org.covid82.locator
 
   import cats.effect.{ExitCode, IO, IOApp}
-  import cats.syntax.functor._                                     // <==
+  import cats.syntax.functor._
 
   object Main extends IOApp {
-    override def run(args: List[String]): IO[ExitCode] = AppServer // <==
-      .stream[IO]                                                  // <==
-      .compile                                                     // <==
-      .drain                                                       // <==
-      .as(ExitCode.Success)                                        // <==
+    override def run(args: List[String]): IO[ExitCode] = AppServer
+      .stream[IO]
+      .compile
+      .drain
+      .as(ExitCode.Success)
   }
   ```
 
