@@ -45,7 +45,7 @@ In this episode we:
       // ...
   ```
 
-* Now let's create class `RipeRegistryDownloader` in the same package:
+* Now let's create class `FtpRegistryLoader` in the same package:
   ```scala
   package org.covid82.locator
 
@@ -57,7 +57,7 @@ In this episode we:
   import ray.fs2.ftp.settings.FtpSettings
   import scala.concurrent.{ExecutionContextExecutor => ECE}
 
-  class RipeRegistryDownloader[F[_]](config: RipeConfig) {
+  class FtpRegistryLoader[F[_]](config: RipeConfig) {
     protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
@@ -79,7 +79,7 @@ In this episode we:
   import cats.effect.ExitCode
   import scala.concurrent.ExecutionContext
 
-  object RipeRegistryDownloader extends IOApp {
+  object FtpRegistryLoader extends IOApp {
     implicit val ece: ECE = ExecutionContext.global
 
     override def run(args: List[String]): IO[ExitCode] = {
@@ -89,7 +89,7 @@ In this episode we:
         user = "anonymous", pass = ""
       )
       for {
-        s <- new RipeRegistryDownloader[IO](ripeConfig).download.take(10)
+        s <- new FtpRegistryLoader[IO](ripeConfig).download.take(10)
         _ <- Stream.eval_(IO(println(s)))
       } yield s
     }.compile.drain.as(ExitCode.Success)
@@ -97,7 +97,7 @@ In this episode we:
   ```
 
 * Let's run it.
-  > If you have an error saying that `RipeRegistryDownloader` is not found please restart Idea. It should resolve the problem.
+  > If you have an error saying that `FtpRegistryLoader` is not found please restart Idea. It should resolve the problem.
 
   The app should print something like this:
   ```
@@ -158,7 +158,7 @@ In this episode we:
   }
   ```
 
-* Let's get back to `RipeRegistryDownloader`, create trait `RegistryDownloader` and extends `RipeRegistryDownloader` from this trait. Let's also delete `RipeRegistryDownloader` object as we will not need it:
+* Let's get back to `FtpRegistryLoader`, create trait `RegistryLoader` and extends `FtpRegistryLoader` from this trait. Let's also delete `FtpRegistryLoader` object as we will not need it:
   ```scala
   package org.covid82.locator
 
@@ -173,7 +173,7 @@ In this episode we:
 
   import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
 
-  trait RegistryDownloader[F[_]] {
+  trait RegistryLoader[F[_]] {
 
     protected def download(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
 
@@ -209,11 +209,11 @@ In this episode we:
     } yield rs
   }
 
-  object RegistryDownloader {
-    def apply[F[_]](config: RipeConfig): RegistryDownloader[F] = new RipeRegistryDownloader[F](config)
+  object RegistryLoader {
+    def apply[F[_]](config: RipeConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
   }
 
-  class RipeRegistryDownloader[F[_]](config: RipeConfig) extends RegistryDownloader[F] {
+  class FtpRegistryLoader[F[_]](config: RipeConfig) extends RegistryLoader[F] {
     protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
@@ -235,7 +235,7 @@ In this episode we:
   import fs2.Stream
 
   class RipeService[F[_] : Effect : ContextShift : Timer](ripeConfig: RipeConfig) {
-    val ripe: RegistryDownloader[F] = RegistryDownloader[F](ripeConfig)
+    val ripe: RegistryLoader[F] = RegistryLoader[F](ripeConfig)
 
     def load: Stream[F, IpRegistry] =
       ripe.loadRows.fold(List.empty[IpRecord]) {
