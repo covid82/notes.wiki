@@ -67,9 +67,9 @@ In this episode we:
   import AppRoutes._
 
   object AppServer {
-    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig): Stream[F, Nothing] = {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig): Stream[F, Nothing] = {
       for {
-        registry <- RipeService[F](ripeConfig).load
+        registry <- RipeService[F](ftpConfig).load
         routes = monitoringRoutes[F] <+> apiRoutes[F](registry)
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
@@ -126,9 +126,9 @@ In this episode we:
   import AppRoutes._
 
   object AppServer {
-    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig)(blocker: Blocker): Stream[F, Nothing] = {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig)(blocker: Blocker): Stream[F, Nothing] = {
       for {
-        registry <- RipeService[F](ripeConfig).load
+        registry <- RipeService[F](ftpConfig).load
         routes = monitoringRoutes[F] <+> staticFilesRoute(blocker) <+> apiRoutes[F](registry)
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
@@ -147,7 +147,7 @@ In this episode we:
   import cats.syntax.functor._
 
   object Main extends IOApp {
-    val ripeConfig: RipeConfig = RipeConfig(
+    val ftpConfig: FtpConfig = FtpConfig(
       path = "/pub/stats/ripencc/delegated-ripencc-latest",
       host = "ftp.ripe.net", port = 21,
       user = "anonymous", pass = ""
@@ -155,7 +155,7 @@ In this episode we:
 
     override def run(args: List[String]): IO[ExitCode] = Blocker[IO].use { blocker =>
       AppServer
-        .stream[IO](ripeConfig)(blocker)
+        .stream[IO](ftpConfig)(blocker)
         .compile
         .drain
         .as(ExitCode.Success)
