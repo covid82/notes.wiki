@@ -39,7 +39,7 @@ Let's slightly refactor `RipeService`...
   import cats.syntax.functor._
   def load(registryRef: SignallingRef[F, Option[IpRegistry]]): F[Int] = {
     for {
-      records <- RegistryDownloader[F](ripeConfig).loadRows.fold(List.empty[IpRecord]) {
+      records <- RegistryLoader[F](ripeConfig).loadRows.fold(List.empty[IpRecord]) {
         case (acc, record) => (record.range, record.cc) :: acc
       }
       _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -65,11 +65,11 @@ Let's slightly refactor `RipeService`...
     ripeConfig: RipeConfig,
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
-    val ripe: RegistryDownloader[F] = RegistryDownloader[F](ripeConfig)
+    val ripe: RegistryLoader[F] = RegistryLoader[F](ripeConfig)
 
     def load: F[Int] = {
       for {
-        records <- RegistryDownloader[F](ripeConfig).loadRows.fold(List.empty[IpRecord]) {
+        records <- RegistryLoader[F](ripeConfig).loadRows.fold(List.empty[IpRecord]) {
           case (acc, record) => (record.range, record.cc) :: acc
         }
         _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
