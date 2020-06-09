@@ -39,7 +39,7 @@ Let's slightly refactor `RipeService`...
   import cats.syntax.functor._
   def load(registryRef: SignallingRef[F, Option[IpRegistry]]): F[Int] = {
     for {
-      records <- RegistryLoader[F](ripeConfig).loadRows.fold(List.empty[IpRecord]) {
+      records <- RegistryLoader[F](ftpConfig).loadRows.fold(List.empty[IpRecord]) {
         case (acc, record) => (record.range, record.cc) :: acc
       }
       _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -62,14 +62,14 @@ Let's slightly refactor `RipeService`...
   import cats.instances.bigInt._
 
   case class RipeService[F[_] : Effect : ContextShift : Timer](
-    ripeConfig: RipeConfig,
+    ftpConfig: FtpConfig,
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
-    val ripe: RegistryLoader[F] = RegistryLoader[F](ripeConfig)
+    val ripe: RegistryLoader[F] = RegistryLoader[F](ftpConfig)
 
     def load: F[Int] = {
       for {
-        records <- RegistryLoader[F](ripeConfig).loadRows.fold(List.empty[IpRecord]) {
+        records <- RegistryLoader[F](ftpConfig).loadRows.fold(List.empty[IpRecord]) {
           case (acc, record) => (record.range, record.cc) :: acc
         }
         _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -167,8 +167,8 @@ Let's slightly refactor `RipeService`...
 
 * Now let's open `AppServer` and fix it. We need to do the following steps:
   * add argument `registryRef: SignallingRef[F, Option[IpRegistry]]`;
-  * create a `RipeService` instance in the for comprehention `ripeService <- Stream(RipeService[F](ripeConfig, registryRef))`;
-  * replace `registry <- RipeService[F](ripeConfig).load` with code that initiates registry load `_ <- Stream.eval(ripeService.load.start)` (we need to import `cats.effect.syntax.concurrent._` for `start` syntax);
+  * create a `RipeService` instance in the for comprehention `ripeService <- Stream(RipeService[F](ftpConfig, registryRef))`;
+  * replace `registry <- RipeService[F](ftpConfig).load` with code that initiates registry load `_ <- Stream.eval(ripeService.load.start)` (we need to import `cats.effect.syntax.concurrent._` for `start` syntax);
   * feed `ripeService` into `monitoringRoutes` and `apiRoutes`;
 
   After the changes the code look like this:
@@ -177,14 +177,14 @@ Let's slightly refactor `RipeService`...
     import cats.effect.syntax.concurrent._
 
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](
-      ripeConfig: RipeConfig,
+      ftpConfig: FtpConfig,
       registryRef: SignallingRef[F, Option[IpRegistry]]
     )(implicit
       blocker: Blocker,
       entryPoint: EntryPoint[F]
     ): Stream[F, Nothing] = {
       for {
-        ripeService <- Stream(RipeService[F](ripeConfig, registryRef))
+        ripeService <- Stream(RipeService[F](ftpConfig, registryRef))
         _ <- Stream.eval(ripeService.load.start)
         routes = monitoringRoutes[F](ripeService) <+>
           staticFilesRoute(blocker) <+>
@@ -206,7 +206,7 @@ Let's slightly refactor `RipeService`...
       entryPoint[IO].use { implicit entryPoint =>
         SignallingRef[IO, Option[IpRegistry]](Option.empty).flatMap { registryRef =>
           AppServer
-            .stream[IO](ripeConfig, registryRef)
+            .stream[IO](ftpConfig, registryRef)
             .compile
             .drain
             .as(ExitCode.Success)
