@@ -121,14 +121,6 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     type IpRecord = (IpRange, CountryCode)
     type IpRegistry = IndexedSeq[IpRecord]
 
-    case class RipeConfig(
-      path: String,
-      host: String,
-      port: Int,
-      user: String,
-      pass: String
-    )
-
     case class RipeRecord(
       registry: String,
       cc: String,
@@ -232,10 +224,18 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
 
   object RegistryLoader {
-    def apply[F[_]](config: RipeConfig): RegistryLoader[F] = new DbRegistryLoader[F](config)
+    def apply[F[_]](config: DbConfig): RegistryLoader[F] = new DbRegistryLoader[F](config)
   }
 
-  class DbRegistryLoader[F[_]](config: RipeConfig) extends RegistryLoader[F] {
+  case class DbConfig(
+    path: String,
+    host: String,
+    port: Int,
+    user: String,
+    pass: String
+  )
+
+  class DbRegistryLoader[F[_]](config: DbConfig) extends RegistryLoader[F] {
     protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
@@ -345,7 +345,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
   object Main extends IOApp {
 
-    val ripeConfig: RipeConfig = RipeConfig(
+    val dbConfig: DbConfig = DbConfig(
       path = "/pub/stats/ripencc/delegated-ripencc-latest",
       host = "ftp.ripe.net", port = 21,
       user = "anonymous", pass = ""
@@ -372,7 +372,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       user: String,
       pass: String
     ): Stream[F, Unit] = {
-      val loader = RegistryLoader[F](ripeConfig)
+      val loader = RegistryLoader[F](dbConfig)
       log("started loading registry") *> {
         val rows = loader.loadRows
         count(rows).flatMap(size => log(s"loaded $size records")) *> {
