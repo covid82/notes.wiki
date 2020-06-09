@@ -24,14 +24,6 @@ In this episode we:
     type IpRange = (BigInt, BigInt)
     type IpRecord = (IpRange, CountryCode)
     type IpRegistry = IndexedSeq[IpRecord]
-
-    case class RipeConfig(
-      path: String,
-      host: String,
-      port: Int,
-      user: String,
-      pass: String
-    )
   }
   ```
 
@@ -57,7 +49,15 @@ In this episode we:
   import ray.fs2.ftp.settings.FtpSettings
   import scala.concurrent.{ExecutionContextExecutor => ECE}
 
-  class FtpRegistryLoader[F[_]](config: RipeConfig) {
+  case class FtpConfig(
+    path: String,
+    host: String,
+    port: Int,
+    user: String,
+    pass: String
+  )
+
+  class FtpRegistryLoader[F[_]](config: FtpConfig) {
     protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
@@ -79,17 +79,25 @@ In this episode we:
   import cats.effect.ExitCode
   import scala.concurrent.ExecutionContext
 
+  case class FtpConfig(
+    path: String,
+    host: String,
+    port: Int,
+    user: String,
+    pass: String
+  )
+
   object FtpRegistryLoader extends IOApp {
     implicit val ece: ECE = ExecutionContext.global
 
     override def run(args: List[String]): IO[ExitCode] = {
-      val ripeConfig = RipeConfig(
+      val ftpConfig = FtpConfig(
         path = "/pub/stats/ripencc/delegated-ripencc-latest",
         host = "ftp.ripe.net", port = 21,
         user = "anonymous", pass = ""
       )
       for {
-        s <- new FtpRegistryLoader[IO](ripeConfig).download.take(10)
+        s <- new FtpRegistryLoader[IO](ftpConfig).download.take(10)
         _ <- Stream.eval_(IO(println(s)))
       } yield s
     }.compile.drain.as(ExitCode.Success)
@@ -210,10 +218,18 @@ In this episode we:
   }
 
   object RegistryLoader {
-    def apply[F[_]](config: RipeConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+    def apply[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
   }
 
-  class FtpRegistryLoader[F[_]](config: RipeConfig) extends RegistryLoader[F] {
+  case class FtpConfig(
+    path: String,
+    host: String,
+    port: Int,
+    user: String,
+    pass: String
+  )
+
+  class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
     protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
@@ -234,8 +250,8 @@ In this episode we:
   import cats.effect.{ContextShift, Effect, Timer}
   import fs2.Stream
 
-  class RipeService[F[_] : Effect : ContextShift : Timer](ripeConfig: RipeConfig) {
-    val ripe: RegistryLoader[F] = RegistryLoader[F](ripeConfig)
+  class RipeService[F[_] : Effect : ContextShift : Timer](ftpConfig: FtpConfig) {
+    val ripe: RegistryLoader[F] = RegistryLoader[F](ftpConfig)
 
     def load: Stream[F, IpRegistry] =
       ripe.loadRows.fold(List.empty[IpRecord]) {
@@ -244,7 +260,7 @@ In this episode we:
   }
 
   object RipeService {
-    def apply[F[_] : Effect : ContextShift : Timer](config: RipeConfig) = new RipeService[F](config)
+    def apply[F[_] : Effect : ContextShift : Timer](config: FtpConfig) = new RipeService[F](config)
   }
   ```
 
@@ -258,9 +274,9 @@ In this episode we:
   import org.http4s.implicits._
 
   object AppServer {
-    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig): Stream[F, Nothing] = {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig): Stream[F, Nothing] = {
       for {
-        registry <- RipeService[F](ripeConfig).load
+        registry <- RipeService[F](ftpConfig).load
         _ <- Stream.eval_(implicitly[Sync[F]].delay(registry.take(10).foreach(println)))
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
@@ -271,7 +287,7 @@ In this episode we:
   }
   ```
 
-* Let's update `Main` to pass `RipeConfig` instance to `AppServer`:
+* Let's update `Main` to pass `FtpConfig` instance to `AppServer`:
   ```scala
   package org.covid82.locator
 
@@ -279,14 +295,14 @@ In this episode we:
   import cats.syntax.functor._
 
   object Main extends IOApp {
-    val ripeConfig: RipeConfig = RipeConfig(
+    val ftpConfig: FtpConfig = FtpConfig(
       path = "/pub/stats/ripencc/delegated-ripencc-latest",
       host = "ftp.ripe.net", port = 21,
       user = "anonymous", pass = ""
     )
 
     override def run(args: List[String]): IO[ExitCode] = AppServer
-      .stream[IO](ripeConfig)
+      .stream[IO](ftpConfig)
       .compile
       .drain
       .as(ExitCode.Success)
