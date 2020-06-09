@@ -103,7 +103,7 @@ In this episode we:
     Blocker[IO].use { implicit blocker =>
       entryPoint[IO].use { implicit entryPoint =>
         IO(println(sys.env)) *> AppServer
-          .stream[IO](ripeConfig)
+          .stream[IO](ftpConfig)
           .compile
           .drain
           .as(ExitCode.Success)
@@ -115,7 +115,7 @@ In this episode we:
   ```scala
   import natchez.EntryPoint
 
-  def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ripeConfig: RipeConfig)(implicit
+  def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig)(implicit
     blocker: Blocker,
     entryPoint: EntryPoint[F]
   ): Stream[F, Nothing] = ...
@@ -136,7 +136,7 @@ In this episode we:
     import cats.syntax.apply._
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / InetAddressVar(ip) => entryPoint.root("locate").use { span =>
-        RipeService.find(ip)(registry) match {
+        FtpService.find(ip)(registry) match {
           case Some(country) =>
             span.put("ip" -> ip, "country" -> country) *> Ok(Location(ip, country))
           case None =>
