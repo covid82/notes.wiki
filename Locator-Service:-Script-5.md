@@ -105,7 +105,7 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
-* Now we have everything to implement `reload` endpoint:
+* Now we have everything to implement `load` endpoint:
   ```scala
       case POST -> Root / "api" / "load" => entryPoint.root("load").use { span =>
         ripeService.load.flatMap { size =>
