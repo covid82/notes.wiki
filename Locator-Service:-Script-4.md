@@ -112,9 +112,8 @@ In this episode we:
   ```scala
   import natchez.EntryPoint
 
-  def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig)(implicit
-    blocker: Blocker,
-    entryPoint: EntryPoint[F]
+  def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig)(
+    implicit blocker: Blocker, entryPoint: EntryPoint[F]
   ): Stream[F, Nothing] = ...
   ```
 
