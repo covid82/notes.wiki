@@ -230,7 +230,7 @@ In this episode we:
   }
   ```
 
-* Let's integrate the downloader into out http service. Let's create `RipeService`:
+* Let's integrate the downloader into our http service for which we need create `RipeService` class:
   ```scala
   package org.covid82.locator
 
