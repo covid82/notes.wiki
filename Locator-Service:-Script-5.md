@@ -14,15 +14,7 @@ In this episode we:
 
 Let's slightly refactor `RipeService`...
 
-* Let's move function `find` from companion object to class and remove `F[_]` from function definition as we already have such definition of class level. The function should look like this:
-  ```scala
-  def find(ip: String)(registry: IpRegistry): Option[String] = {
-    import cats.instances.bigInt._
-    binarySearch(registry)(RipeRecord.ipToBigInt(ip))
-  }
-  ```
-
-* Now what we want to do is to change the argument of function `find` from `` to `` and do the correcponding changes in function implementation:
+* Let's move function `find` from `RipeService` and change the argument of function `find` from `IpRegistry` to `SignallingRef[F, Option[IpRegistry]]` and do the correcponding changes in function implementation:
   ```scala
   import fs2.concurrent.SignallingRef
   import cats.syntax.functor._
