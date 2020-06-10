@@ -207,7 +207,7 @@ Let's slightly refactor `RipeService`...
 
 * And finally let's pull `RegistryLoader` instance out from `RipeService` by replacing `` with `registryLoader: RegistryLoader[F]`:
   in `RipeService`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{ContextShift, Effect, Timer}
@@ -240,7 +240,7 @@ Let's slightly refactor `RipeService`...
   }
   ```
   ... then `AppServer`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{Blocker, ConcurrentEffect, ContextShift, Timer}
@@ -277,7 +277,7 @@ Let's slightly refactor `RipeService`...
   }
   ```
   ... and `Main`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{Blocker, ExitCode, IO, IOApp}
