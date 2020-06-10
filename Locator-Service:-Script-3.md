@@ -180,13 +180,15 @@ In this episode we:
 
 * Let's change `apiRoutes` from `AppRoutes` slightly:
   ```scala
-  def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
+  def apiRoutes[F[_] : Effect : ContextShift : Timer](
+    ripeService: RipeService[F], registry: IpRegistry
+  ): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
     import org.http4s.circe.CirceEntityEncoder._
     import io.circe.generic.auto._
     HttpRoutes.of[F] {
-      case GET -> Root / "api" / "locate" / ip => RipeService.find(ip)(registry) match {
+      case GET -> Root / "api" / "locate" / ip => ripeService.find(ip)(registry) match {
         case Some(country) => Ok(Location(ip, country))
         case None => NotFound("Not Found")
       }
