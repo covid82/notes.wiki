@@ -122,9 +122,9 @@ In this episode we:
   import cats.effect.{Effect, ContextShift, Timer}
   import natchez.EntryPoint
 
-  def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry)(implicit
-    entryPoint: EntryPoint[F]
-  ): HttpRoutes[F] = {
+  def apiRoutes[F[_] : Effect : ContextShift : Timer](
+    ripeService: RipeService[F], registry: IpRegistry
+  )(implicit entryPoint: EntryPoint[F]): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
     import org.http4s.circe.CirceEntityEncoder._
@@ -132,7 +132,7 @@ In this episode we:
     import cats.syntax.apply._
     HttpRoutes.of[F] {
       case GET -> Root / "api" / "locate" / InetAddressVar(ip) => entryPoint.root("locate").use { span =>
-        FtpService.find(ip)(registry) match {
+        ripeService.find(ip)(registry) match {
           case Some(country) =>
             span.put("ip" -> ip, "country" -> country) *> Ok(Location(ip, country))
           case None =>
