@@ -61,17 +61,18 @@ In this episode we:
   ```scala
   package org.covid82.locator
 
-  import cats.effect.{ConcurrentEffect, ContextShift, Sync, Timer}
+  import cats.effect.{ConcurrentEffect, ContextShift, Timer}
   import fs2.Stream
   import org.http4s.server.blaze.BlazeServerBuilder
   import org.http4s.implicits._
   import cats.syntax.semigroupk._
   import AppRoutes._
+  import cats.Applicative
 
   object AppServer {
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig): Stream[F, Nothing] = {
       for {
-        ripeService <- Stream.eval(Sync[F].pure(RipeService[F](ftpConfig)))
+        ripeService <- Stream.eval(Applicative[F].pure(RipeService[F](ftpConfig)))
         registry <- RipeService[F](ftpConfig).load
         routes = monitoringRoutes[F] <+> apiRoutes[F](ripeService, registry)
         exitCode <- BlazeServerBuilder[F]
