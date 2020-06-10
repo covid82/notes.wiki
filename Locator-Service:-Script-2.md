@@ -74,14 +74,6 @@ In this episode we:
   import cats.effect.ExitCode
   import scala.concurrent.ExecutionContext
 
-  case class FtpConfig(
-    path: String,
-    host: String,
-    port: Int,
-    user: String,
-    pass: String
-  )
-
   object FtpRegistryLoader extends IOApp {
     implicit val ece: ECE = ExecutionContext.global
 
