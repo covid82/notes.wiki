@@ -205,6 +205,120 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
+* And finally let's pull `RegistryLoader` instance out from `RipeService` by replacing `` with `registryLoader: RegistryLoader[F]`:
+  in `RipeService`:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{ContextShift, Effect, Timer}
+  import fs2.Stream
+  import cats.syntax.apply._
+  import fs2.concurrent.SignallingRef
+  import cats.syntax.functor._
+  import cats.instances.bigInt._
+
+  case class RipeService[F[_] : Effect : ContextShift : Timer](
+    registryLoader: RegistryLoader[F],
+    registryRef: SignallingRef[F, Option[IpRegistry]]) {
+
+    def load: F[Int] = {
+      for {
+        records <- registryLoader.loadRows.fold(List.empty[IpRecord]) {
+          case (acc, record) => (record.range, record.cc) :: acc
+        }
+        _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
+      } yield ()
+    }.compile.drain *> registryRef.get.map {
+      case None => 0
+      case Some(registry) => registry.size
+    }
+
+    def find(ip: String): F[Option[String]] = registryRef.get.map {
+      case None => Option.empty[String]
+      case Some(registry) => binarySearch(registry)(RipeRecord.ipToBigInt(ip))
+    }
+  }
+  ```
+  ... then `AppServer`:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{Blocker, ConcurrentEffect, ContextShift, Timer}
+  import fs2.Stream
+  import org.http4s.server.blaze.BlazeServerBuilder
+  import org.http4s.implicits._
+  import cats.syntax.semigroupk._
+  import AppRoutes._
+  import natchez.EntryPoint
+  import fs2.concurrent.SignallingRef
+  import cats.effect.syntax.concurrent._
+
+  object AppServer {
+
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](
+      registryLoader: RegistryLoader[F],
+      registryRef: SignallingRef[F, Option[IpRegistry]]
+    )(implicit
+      blocker: Blocker,
+      entryPoint: EntryPoint[F]
+    ): Stream[F, Nothing] = {
+      for {
+        ripeService <- Stream(RipeService[F](registryLoader, registryRef))
+        _ <- Stream.eval(ripeService.load.start)
+        routes = monitoringRoutes[F](ripeService) <+>
+          staticFilesRoute(blocker) <+>
+          apiRoutes[F](ripeService)
+        exitCode <- BlazeServerBuilder[F]
+          .bindHttp(8080, "0.0.0.0")
+          .withHttpApp(routes.orNotFound)
+          .serve
+      } yield exitCode
+    }.drain
+  }
+  ```
+  ... and `Main`:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{Blocker, ExitCode, IO, IOApp}
+  import cats.syntax.functor._
+  import cats.effect.{Sync, Resource}
+  import natchez.EntryPoint
+  import natchez.jaeger.Jaeger
+  import io.jaegertracing.Configuration.{SamplerConfiguration,ReporterConfiguration}
+  import fs2.concurrent.SignallingRef
+
+  object Main extends IOApp {
+
+    val ftpConfig: FtpConfig = FtpConfig(
+      path = "/pub/stats/ripencc/delegated-ripencc-latest",
+      host = "ftp.ripe.net", port = 21,
+      user = "anonymous", pass = ""
+    )
+
+    def entryPoint[F[_] : Sync]: Resource[F, EntryPoint[F]] = Jaeger.entryPoint[F]("locator") { conf =>
+      Sync[F].delay(conf
+        .withSampler(SamplerConfiguration.fromEnv())
+        .withReporter(ReporterConfiguration.fromEnv())
+        .getTracer
+      )
+    }
+
+    override def run(args: List[String]): IO[ExitCode] =
+      Blocker[IO].use { implicit blocker =>
+        entryPoint[IO].use { implicit entryPoint =>
+          SignallingRef[IO, Option[IpRegistry]](Option.empty).flatMap { registryRef =>
+            AppServer
+              .stream[IO](RegistryLoader(ftpConfig), registryRef)
+              .compile
+              .drain
+              .as(ExitCode.Success)
+          }
+        }
+      }
+  }
+  ```
+
 * Add the newly created files to the repo, commit and push the changes:
   ```
   cd $WORKSPACE_DIR/locator
