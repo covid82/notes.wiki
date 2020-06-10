@@ -128,12 +128,14 @@ In this episode we:
   import org.http4s.implicits._
   import cats.syntax.semigroupk._
   import AppRoutes._
+  import cats.Applicative
 
   object AppServer {
-    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig)(blocker: Blocker): Stream[F, Nothing] = {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig, blocker: Blocker): Stream[F, Nothing] = {
       for {
+        ripeService <- Stream.eval(Applicative[F].pure(RipeService[F](ftpConfig)))
         registry <- RipeService[F](ftpConfig).load
-        routes = monitoringRoutes[F] <+> staticFilesRoute(blocker) <+> apiRoutes[F](registry)
+        routes = monitoringRoutes[F] <+> staticFilesRoute(blocker) <+> apiRoutes[F](ripeService, registry)
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
           .withHttpApp(routes.orNotFound)
