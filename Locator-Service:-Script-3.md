@@ -218,14 +218,16 @@ In this episode we:
 
 * And use it in `AppRoutes.apiRoutes`:
   ```scala
-  def apiRoutes[F[_] : Effect : ContextShift : Timer](registry: IpRegistry): HttpRoutes[F] = {
+  def apiRoutes[F[_] : Effect : ContextShift : Timer](
+    ripeService: RipeService[F], registry: IpRegistry
+  ): HttpRoutes[F] = {
     val dsl = new Http4sDsl[F] {}
     import dsl._
     import org.http4s.circe.CirceEntityEncoder._
     import io.circe.generic.auto._
     HttpRoutes.of[F] {
-      case GET -> Root / "api" / "locate" / InetAddressVar(ip) => RipeService.find(ip)(registry) match {
-        case Some(country) => Ok(Location(ip, country).asJson)
+      case GET -> Root / "api" / "locate" / InetAddressVar(ip) => ripeService.find(ip)(registry) match {
+        case Some(country) => Ok(Location(ip, country))
         case None => NotFound("Not Found")
       }
     }
