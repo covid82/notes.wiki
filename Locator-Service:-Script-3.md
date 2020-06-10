@@ -161,7 +161,7 @@ In this episode we:
 
     override def run(args: List[String]): IO[ExitCode] = Blocker[IO].use { blocker =>
       AppServer
-        .stream[IO](ftpConfig)(blocker)
+        .stream[IO](ftpConfig, blocker)
         .compile
         .drain
         .as(ExitCode.Success)
