@@ -57,8 +57,6 @@ Let's slightly refactor `RipeService`...
     ftpConfig: FtpConfig,
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
-    val ripe: RegistryLoader[F] = RegistryLoader[F](ftpConfig)
-
     def load: F[Int] = {
       for {
         records <- RegistryLoader[F](ftpConfig).loadRows.fold(List.empty[IpRecord]) {
