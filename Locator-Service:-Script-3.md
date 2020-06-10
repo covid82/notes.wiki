@@ -31,9 +31,9 @@ In this episode we:
   }
   ```
 
-* Now let add function `find` to `RipeService` **companion object** and use our `binarySearch`:
+* Now let add function `find` to `RipeService` class and use our `binarySearch`:
   ```scala
-  def find[F[_]](ip: String)(registry: IpRegistry): Option[String] = {
+  def find(ip: String)(registry: IpRegistry): Option[String] = {
     import cats.instances.bigInt._
     binarySearch(registry)(RipeRecord.ipToBigInt(ip))
   }
