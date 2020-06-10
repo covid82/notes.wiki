@@ -264,7 +264,7 @@ In this episode we:
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig): Stream[F, Nothing] = {
       for {
         registry <- RipeService[F](ftpConfig).load
-        _ <- Stream.eval_(implicitly[Sync[F]].delay(registry.take(10).foreach(println)))
+        _ <- Stream.eval_(Sync[F].delay(registry.take(10).foreach(println)))
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
           .withHttpApp(AppRoutes.monitoringRoutes[F].orNotFound)
