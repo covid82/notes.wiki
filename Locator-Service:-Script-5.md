@@ -276,7 +276,13 @@ Let's slightly refactor `RipeService`...
     }.drain
   }
   ```
-  ... and `Main`:
+  ... rename function `apply` to `ftp` in `RegistryLoader` companion object:
+  ```scala
+  object RegistryLoader {
+    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+  }
+  ```
+  ... and use it in `Main` object:
   ```scala
   package org.covid82.locator
 
@@ -309,7 +315,7 @@ Let's slightly refactor `RipeService`...
         entryPoint[IO].use { implicit entryPoint =>
           SignallingRef[IO, Option[IpRegistry]](Option.empty).flatMap { registryRef =>
             AppServer
-              .stream[IO](RegistryLoader(ftpConfig), registryRef)
+              .stream[IO](RegistryLoader.ftp[IO](ftpConfig), registryRef)
               .compile
               .drain
               .as(ExitCode.Success)
