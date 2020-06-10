@@ -97,18 +97,15 @@ In this episode we:
 
 * And change function `run` to use the entry point (let's make both entryPoint and blocker implicit):
   ```scala
-  import cats.syntax.apply._
-
-  override def run(args: List[String]): IO[ExitCode] =
-    Blocker[IO].use { implicit blocker =>
-      entryPoint[IO].use { implicit entryPoint =>
-        IO(println(sys.env)) *> AppServer
-          .stream[IO](ftpConfig)
-          .compile
-          .drain
-          .as(ExitCode.Success)
-      }
+  override def run(args: List[String]): IO[ExitCode] = Blocker[IO].use { implicit blocker =>
+    entryPoint[IO].use { implicit entryPoint =>
+      AppServer
+        .stream[IO](ftpConfig)
+        .compile
+        .drain
+        .as(ExitCode.Success)
     }
+  }
   ```
 
 * Now we need to change the signature of function `stream` in object `AppServer` by adding an `entryPoint` and making both `blocker` and `entryPoint` implicit arguments:
