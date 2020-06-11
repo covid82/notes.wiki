@@ -100,7 +100,7 @@ In this episode we:
   override def run(args: List[String]): IO[ExitCode] = Blocker[IO].use { implicit blocker =>
     entryPoint[IO].use { implicit entryPoint =>
       AppServer
-        .stream[IO](ftpConfig)
+        .stream[IO](config)
         .compile
         .drain
         .as(ExitCode.Success)
@@ -112,7 +112,7 @@ In this episode we:
   ```scala
   import natchez.EntryPoint
 
-  def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig)(
+  def stream[F[_] : ConcurrentEffect : ContextShift : Timer](config: FtpConfig)(
     implicit blocker: Blocker, entryPoint: EntryPoint[F]
   ): Stream[F, Nothing] = ...
   ```
