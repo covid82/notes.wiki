@@ -299,7 +299,7 @@ In this episode we:
 * Let's start the service and make sure that it prints out the first ten RIPE records on start;
 
 * Add the newly created files to the repo, commit and push the changes:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-2: Implemented initial version of RIPE inegration with the service"
