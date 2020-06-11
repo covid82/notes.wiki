@@ -9,21 +9,21 @@ In this episode we:
 * Login to AWS and make sure K8S cluster is running;
 
 * Initialize `helm`, add `jaeger1 repository and update the repos:
-  ```
+  ```bash
   helm init --wait
   helm repo add jaegertracing https://jaegertracing.github.io/helm-charts
   helm repo update
   ```
 
 * Configure `tiller`:
-  ```
+  ```bash
   kubectl --namespace kube-system create serviceaccount tiller
   kubectl --namespace kube-system create clusterrolebinding tiller-cluster-admin --clusterrole=cluster-admin --serviceaccount=kube-system:tiller
   kubectl --namespace kube-system patch deploy tiller-deploy -p '{"spec":{"template":{"spec":{"serviceAccount":"tiller"}}}}'
   ```
 
 * Verify configuration change:
-  ```
+  ```bash
   kubectl --namespace kube-system get deploy tiller-deploy -o yaml
   ```
   the output should contain:
@@ -33,12 +33,12 @@ In this episode we:
   ```
 
 * Create namespace where we will install jaeger to:
-  ```
+  ```bash
   kubectl create namespace tracing
   ```
 
 * Install `jaeger`:
-  ```
+  ```bash
   helm install jaegertracing/jaeger --name jaeger \
                                     --namespace tracing \
                                     --set query.ingress.enabled=true \
@@ -54,7 +54,7 @@ In this episode we:
 ## Add Tracering to App
 
 * Export workspace directory path:
-  ```
+  ```bash
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
