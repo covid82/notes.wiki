@@ -426,7 +426,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 * Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
 
 * Add env variables to `values.yaml`:
-  Note that you should replace ??? with the output of the following command: ` kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode && echo ""`
+> Note that you should replace ??? with the output of the following command: ` kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode && echo ""`
   ```
   env:
     DB_SERVICE: postgres-db-postgresql.persistence.svc.cluster.local
