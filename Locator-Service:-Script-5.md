@@ -326,7 +326,7 @@ Let's slightly refactor `RipeService`...
   ```
 
 * Add the newly created files to the repo, commit and push the changes:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-5: Implemented reload functionality"
