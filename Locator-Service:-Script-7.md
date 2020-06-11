@@ -204,3 +204,13 @@ In this episode we:
   DB_PASS:         ???
   LOAD_FREQUENCY: "5minutes"
   ```
+
+* Add the newly created files to the repo, commit and push the changes:
+  ```
+  cd $WORKSPACE_DIR/locator
+  git add .
+  git commit -m "LOCATOR-7: Implemented load from database functionality"
+  git push --set-upstream origin LOCATOR-7
+  ```
+
+* Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
