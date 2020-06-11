@@ -6,7 +6,7 @@ In this episode we:
 # Script 3
 
 * Export workspace directory path:
-  ```
+  ```bash
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
