@@ -206,6 +206,13 @@ In this episode we:
   LOAD_FREQUENCY: "5minutes"
   ```
 
+* Run `Postgres` in `docker`:
+  ```
+  docker run --name postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
+  ```
+
+* Start the service locally and make sure the service works http://localhost:8080/api/locate;
+
 * Add the newly created files to the repo, commit and push the changes:
   ```bash
   cd $WORKSPACE_DIR/locator
