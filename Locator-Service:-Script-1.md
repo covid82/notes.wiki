@@ -4,27 +4,27 @@ In this episode we:
 # Script 1
 
 * Go to https://github.com/new create a repo `locator` and save repo URL as an env variable:
-  ```
+  ```bash
   export LOCATOR_REPO_URL=<put your repo url here>
   ```
 
 * Export workspace directory path:
-  ```
+  ```bash
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
 * Switch to the dir where you keep your projects:
-  ```
+  ```bash
   mkdir -p $WORKSPACE_DIR && cd $WORKSPACE_DIR
   ```
 
 * Create a simple http4s project from an http4s.g8 template:
-  ```
+  ```bash
   sbt new http4s/http4s.g8 --name=locator
   ```
 
 * Setup git properties:
-  ```
+  ```bash
   git config --global user.email "<your email>"
   git config --global user.name "<your username>"
   git config --global user.password "your password"
@@ -32,7 +32,7 @@ In this episode we:
   ```
 
 * Switch dir and remove unused files:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/locator
   rm -rf src/main/scala/*
   rm -rf src/main/resources/META-INF
@@ -47,7 +47,7 @@ In this episode we:
   ```
 
 * Commit the code into gitub:
-  ```
+  ```bash
   git init
   git add .
   git commit -m "Initial commit"
@@ -151,7 +151,7 @@ In this episode we:
 * Open http://localhost:8080/health in browser;
 
 * Add the files to repo, commit and push the changes:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-1: Implemented a simple http4s service providing health endpoint"
@@ -165,7 +165,7 @@ In this episode we:
 * Login to AWS and make sure K8S cluster is running;
 
 * Run jx command:
-  ```
+  ```bash
   jx create project
   ```
 
