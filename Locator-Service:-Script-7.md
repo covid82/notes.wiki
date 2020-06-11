@@ -103,7 +103,6 @@ In this episode we:
 
 * Let's add doobie dependency to `build.sbt`:
   ```
-  // ...
   val DoobieVersion = "0.8.6"
 
     libraryDependencies ++= Seq(
