@@ -1,0 +1,157 @@
+In this episode we:
+* extend the service so that it was able to load IP registry mapping from a database;
+
+# Script 7
+
+* Export workspace directory path:
+  ```
+  export WORKSPACE_DIR=$HOME/dev/workspaces
+  ```
+
+* Switch to master branch, pull changes and create a new git branch LOCATOR-7 from master;
+
+* Let start from extracting classes `FtpConfig` and `FtpRegistryLoader` from `RegistryLoader` into a separate file `FtpRegistryLoader`;
+
+* And refactor both `RegistryLoader` and `FtpRegistryLoader`. We need to change signature of `RegistryLoader.download` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
+  `RegistryLoader`:
+  ```
+  package org.covid82.locator
+
+  import java.util.concurrent.{ExecutorService, Executors}
+
+  import cats.effect.{Async, ContextShift, Resource, Sync}
+  import fs2.Stream
+
+  import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
+
+  trait RegistryLoader[F[_]] {
+
+    protected def download(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
+
+    private def executionContext(implicit F: Sync[F]): Resource[F, (ExecutorService, ECE)] =
+      Resource.make(F.delay {
+        val ec: ExecutorService = Executors.newSingleThreadExecutor()
+        val ece: ECE = EC.fromExecutor(ec)
+        (ec, ece)
+      }) { case (service, _) => F.delay(service.shutdown()) }
+
+    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
+      ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
+      rs <- download(ec, cs, async)
+        .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
+    } yield rs
+  }
+
+  object RegistryLoader {
+    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+  }
+  ```
+  `FtpRegistryLoader`:
+  ```
+  package org.covid82.locator
+
+  import cats.effect.{Async, ContextShift}
+  import fs2.{Pipe, Stream}
+  import ray.fs2.ftp.Ftp
+  import ray.fs2.ftp.Ftp.connect
+  import ray.fs2.ftp.settings.FtpCredentials.credentials
+  import ray.fs2.ftp.settings.FtpSettings
+
+  import scala.concurrent.{ExecutionContextExecutor => ECE}
+
+  case class FtpConfig(
+    path: String,
+    host: String,
+    port: Int,
+    user: String,
+    pass: String
+  )
+
+  class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
+
+    private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
+
+    private def dropHeader: Pipe[F, String, String] = _.drop(1)
+
+    private def splitAndDropSummary: Pipe[F, String, List[String]] = _
+      .map(s => s.split('|').toList)
+      .filter(s => s(1) != "*")
+
+    private def createRows: Pipe[F, List[String], RipeRecord] = _.collect {
+      case registry :: cc :: typ :: start :: value :: date :: status :: extensions =>
+        RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
+    }
+
+    protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
+      val credential = credentials(config.user, config.pass)
+      val settings = FtpSettings(config.host, config.port, credential)
+      for {
+        client <- Stream.resource(connect[F](settings))
+        stream <- Ftp.readFile[F](config.path)(client)
+          .through(fs2.text.utf8Decode)
+          .through(fs2.text.lines)
+          .through(dropEmptyLinesAndComments)
+          .through(dropHeader)
+          .through(splitAndDropSummary)
+          .through(createRows)
+      } yield stream
+    }
+  }
+  ```
+
+* Now we are ready to implement database loader;
+
+* Let's add doobie dependency to `build.sbt`:
+  ```
+  // ...
+  val DoobieVersion = "0.8.6"
+  // ...
+      "org.tpolecat"           %% "doobie-core"         % DoobieVersion,
+      "org.tpolecat"           %% "doobie-postgres"     % DoobieVersion
+  // ...
+  ```
+
+* Let's create initial version of class `DbRegistryLoader`:
+  ```
+  package org.covid82.locator
+
+  import fs2.Stream
+  import cats.effect.{Async, Blocker, ContextShift}
+  import doobie.implicits._
+  import doobie.util.{ExecutionContexts, fragment}
+  import doobie.util.transactor.Transactor
+  import doobie.util.transactor.Transactor.Aux
+
+  import scala.concurrent.duration.FiniteDuration
+  import scala.concurrent.{ExecutionContextExecutor => ECE}
+
+  case class DbConfig(
+    url: String,
+    driver: String,
+    user: String,
+    pass: String,
+    delay: FiniteDuration
+  )
+
+  class DbRegistryLoader[F[_]](config: DbConfig) extends RegistryLoader[F] {
+
+    val selectQueryFragment: fragment.Fragment =
+      sql"SELECT registry, cc, typ, start, value, date, status, extensions FROM row"
+
+    private def xa(implicit as: Async[F], cs: ContextShift[F]): Aux[F, Unit] = Transactor.fromDriverManager[F](
+      url = config.url,
+      driver = config.driver,
+      user = config.user,
+      pass = config.pass,
+      blocker = Blocker.liftExecutionContext(ExecutionContexts.synchronous)
+    )
+
+    override protected def download(
+      implicit ec: ECE, cs: ContextShift[F], as: Async[F]
+    ): Stream[F, RipeRecord] =
+      selectQueryFragment
+        .query[RipeRecord]
+        .stream
+        .transact[F](xa)
+  }
+  ```
