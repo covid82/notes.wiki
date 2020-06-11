@@ -105,13 +105,12 @@ In this episode we:
   ```
   // ...
   val DoobieVersion = "0.8.6"
-  // ...
+
     libraryDependencies ++= Seq(
       // ...
       "org.tpolecat"           %% "doobie-core"         % DoobieVersion,
       "org.tpolecat"           %% "doobie-postgres"     % DoobieVersion
       // ...
-    )
   ```
 
 * Let's create initial version of class `DbRegistryLoader`:
