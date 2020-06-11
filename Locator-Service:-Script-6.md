@@ -9,28 +9,28 @@ Let's start with installing Postgres into our cluster!
 * Login to AWS and make sure K8S cluster is running;
 
 * Add bitnami repo Helm:
-  ```
+  ```bash
   helm repo add bitnami https://charts.bitnami.com/bitnami
   helm repo update
   ```
 
 * Create namespace `postgres`:
-  ```
+  ```bash
   kubectl create namespace persistence
   ```
 
 * Install Postgres:
-  ```
+  ```bash
   helm install bitnami/postgresql postgres-db --namespace persistence
   ```
 
 * Install `psql`:
-  ```
+  ```bash
   sudo amazon-linux-extras install postgresql10 vim epel
   ```
 
 * Verify the installation by connecting to the database:
-  ```
+  ```bash
   export POSTGRES_PASSWORD=$(kubectl get secret --namespace persistence postgres-db-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode)
   nohup kubectl port-forward --namespace persistence svc/postgres-db-postgresql 5432:5432 &
   PGPASSWORD="$POSTGRES_PASSWORD" psql --host 127.0.0.1 -U postgres -d postgres -p 5432
@@ -47,27 +47,27 @@ Let's start with installing Postgres into our cluster!
 Now let's switch to the workspace and implement an app that would load RIPE registry and persist it to our database!
 
 * Go to https://github.com/new create a repo `registry-loader` and save repo URL as an env variable:
-  ```
+  ```bash
   export REGISTRY_LOADER_REPO_URL=<put your repo url here>
   ```
 
 * Export workspace directory path:
-  ```
+  ```bash
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
 * Switch to the dir where you keep your projects:
-  ```
+  ```bash
   mkdir -p $WORKSPACE_DIR && cd $WORKSPACE_DIR
   ```
 
 * Create a simple http4s project from an http4s.g8 template:
-  ```
+  ```bash
   sbt new http4s/http4s.g8 --name=registry-loader
   ```
 
 * Switch dir and remove unused files:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/registry-loader
   rm -rf src/main/scala/*
   rm -rf src/main/resources/META-INF
@@ -82,7 +82,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Commit the code into gitub:
-  ```
+  ```bash
   git init
   git add .
   git commit -m "Initial commit"
