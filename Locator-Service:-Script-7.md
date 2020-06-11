@@ -196,7 +196,8 @@ In this episode we:
     }
   ```
 
-* Let's update `values.yaml` (replace ??? with correct password):
+* Let's update `values.yaml`:
+  > Note that you should replace ??? with the output of the following command: ` kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode && echo ""`
   ```yaml
   DB_SERVICE:     "jdbc:postgresql://postgres-db-postgresql.persistence.svc.cluster.local:5432/registry?protocolVersion=3&stringtype=unspecified&socketTimeout=300&tcpKeepAlive=true"
   DB_DRIVER:      "org.postgresql.Driver"
