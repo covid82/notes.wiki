@@ -158,7 +158,7 @@ In this episode we:
   ```
 
 * Now let's add `db` function to `RegistryLoader`:
-  ```
+  ```scala
   object RegistryLoader {
     def ftp[F[_]](config: FtpConfig): RegistryLoader[F] =
       new FtpRegistryLoader[F](config)
