@@ -409,7 +409,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Commit the changes:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/registry-loader
   git add .
   git commit -m "REGISTRY-LOADER-1: Introduced doobie"
