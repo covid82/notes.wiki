@@ -153,7 +153,7 @@ In this episode we:
   ```
 
 * Add the newly created files to the repo, commit and push the changes:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-4: Introduced Jaeger distributed tracing"
