@@ -237,7 +237,7 @@ In this episode we:
 * Let's restart the service and try again http://localhost:8080/api/locate/xxx. Now it gives us `404` Not Found.
 
 * Add the newly created files to the repo, commit and push the changes:
-  ```
+  ```bash
   cd $WORKSPACE_DIR/locator
   git add .
   git commit -m "LOCATOR-3: Implemented apiRoute that serves country lookup requests"
