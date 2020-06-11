@@ -4,7 +4,7 @@ In this episode we:
 # Script 2
 
 * Export workspace directory path:
-  ```
+  ```bash
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
