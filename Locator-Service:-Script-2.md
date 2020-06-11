@@ -53,7 +53,7 @@ In this episode we:
   )
 
   class FtpRegistryLoader[F[_]](config: FtpConfig) {
-    protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
+    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
@@ -84,7 +84,7 @@ In this episode we:
         user = "anonymous", pass = ""
       )
       for {
-        s <- new FtpRegistryLoader[IO](config).download.take(10)
+        s <- new FtpRegistryLoader[IO](config).load.take(10)
         _ <- Stream.eval_(IO(println(s)))
       } yield s
     }.compile.drain.as(ExitCode.Success)
@@ -170,7 +170,7 @@ In this episode we:
 
   trait RegistryLoader[F[_]] {
 
-    protected def download(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
+    protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
 
     private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
 
@@ -195,7 +195,7 @@ In this episode we:
 
     def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
       ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
-      rs <- download(ec, cs, async)
+      rs <- load(ec, cs, async)
         .through(dropEmptyLinesAndComments)
         .through(dropHeader)
         .through(splitAndDropSummary)
@@ -217,7 +217,7 @@ In this episode we:
   )
 
   class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
-    protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
+    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
@@ -230,7 +230,7 @@ In this episode we:
   }
   ```
 
-* Let's integrate the downloader into our http service for which we need create `RipeService` class:
+* Let's integrate the loader into our http service for which we need create `RipeService` class:
   ```scala
   package org.covid82.locator
 
