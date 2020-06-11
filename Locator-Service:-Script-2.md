@@ -78,13 +78,13 @@ In this episode we:
     implicit val ece: ECE = ExecutionContext.global
 
     override def run(args: List[String]): IO[ExitCode] = {
-      val ftpConfig = FtpConfig(
+      val config = FtpConfig(
         path = "/pub/stats/ripencc/delegated-ripencc-latest",
         host = "ftp.ripe.net", port = 21,
         user = "anonymous", pass = ""
       )
       for {
-        s <- new FtpRegistryLoader[IO](ftpConfig).download.take(10)
+        s <- new FtpRegistryLoader[IO](config).download.take(10)
         _ <- Stream.eval_(IO(println(s)))
       } yield s
     }.compile.drain.as(ExitCode.Success)
@@ -237,8 +237,8 @@ In this episode we:
   import cats.effect.{ContextShift, Effect, Timer}
   import fs2.Stream
 
-  class RipeService[F[_] : Effect : ContextShift : Timer](ftpConfig: FtpConfig) {
-    val ripe: RegistryLoader[F] = RegistryLoader[F](ftpConfig)
+  class RipeService[F[_] : Effect : ContextShift : Timer](config: FtpConfig) {
+    val ripe: RegistryLoader[F] = RegistryLoader[F](config)
 
     def load: Stream[F, IpRegistry] =
       ripe.loadRows.fold(List.empty[IpRecord]) {
@@ -261,9 +261,9 @@ In this episode we:
   import org.http4s.implicits._
 
   object AppServer {
-    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](ftpConfig: FtpConfig): Stream[F, Nothing] = {
+    def stream[F[_] : ConcurrentEffect : ContextShift : Timer](config: FtpConfig): Stream[F, Nothing] = {
       for {
-        registry <- RipeService[F](ftpConfig).load
+        registry <- RipeService[F](config).load
         _ <- Stream.eval_(Sync[F].delay(registry.take(10).foreach(println)))
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
@@ -282,14 +282,14 @@ In this episode we:
   import cats.syntax.functor._
 
   object Main extends IOApp {
-    val ftpConfig: FtpConfig = FtpConfig(
+    val config: FtpConfig = FtpConfig(
       path = "/pub/stats/ripencc/delegated-ripencc-latest",
       host = "ftp.ripe.net", port = 21,
       user = "anonymous", pass = ""
     )
 
     override def run(args: List[String]): IO[ExitCode] = AppServer
-      .stream[IO](ftpConfig)
+      .stream[IO](config)
       .compile
       .drain
       .as(ExitCode.Success)
