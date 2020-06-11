@@ -12,7 +12,7 @@ In this episode we:
 
 * Let start from extracting classes `FtpConfig` and `FtpRegistryLoader` from `RegistryLoader` into a separate file `FtpRegistryLoader`;
 
-* And refactor both `RegistryLoader` and `FtpRegistryLoader`. We need to change signature of `RegistryLoader.download` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
+* And refactor both `RegistryLoader` and `FtpRegistryLoader`. We need to change signature of `RegistryLoader.load` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
   `RegistryLoader`:
   ```scala
   package org.covid82.locator
@@ -26,7 +26,7 @@ In this episode we:
 
   trait RegistryLoader[F[_]] {
 
-    protected def download(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
+    protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
 
     private def executionContext(implicit F: Sync[F]): Resource[F, (ExecutorService, ECE)] =
       Resource.make(F.delay {
@@ -37,7 +37,7 @@ In this episode we:
 
     def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
       ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
-      rs <- download(ec, cs, async)
+      rs <- load(ec, cs, async)
         .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
     } yield rs
   }
@@ -82,7 +82,7 @@ In this episode we:
         RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
     }
 
-    protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
+    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
@@ -147,7 +147,7 @@ In this episode we:
       blocker = Blocker.liftExecutionContext(ExecutionContexts.synchronous)
     )
 
-    override protected def download(
+    override protected def load(
       implicit ec: ECE, cs: ContextShift[F], as: Async[F]
     ): Stream[F, RipeRecord] =
       selectQueryFragment
