@@ -14,7 +14,7 @@ In this episode we:
 
 * And refactor both `RegistryLoader` and `FtpRegistryLoader`. We need to change signature of `RegistryLoader.download` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
   `RegistryLoader`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import java.util.concurrent.{ExecutorService, Executors}
@@ -47,7 +47,7 @@ In this episode we:
   }
   ```
   `FtpRegistryLoader`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import cats.effect.{Async, ContextShift}
@@ -112,7 +112,7 @@ In this episode we:
   ```
 
 * Let's create initial version of class `DbRegistryLoader`:
-  ```
+  ```scala
   package org.covid82.locator
 
   import fs2.Stream
