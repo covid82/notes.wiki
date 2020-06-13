@@ -203,7 +203,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Now let's copy `FtpRegistryLoader`:
-  ```
+  ```scala
   package org.covid82.registryloader
 
   import cats.effect.{Async, ContextShift}
@@ -256,7 +256,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```
 
 * Let's switch back to `RegistryLoader` and create a companion object:
-  ```
+  ```scala
   object RegistryLoader {
     def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
   }
