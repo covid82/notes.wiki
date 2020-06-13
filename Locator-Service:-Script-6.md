@@ -172,24 +172,58 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     // ...
   ```
 
-* Now let's create `FtpRegistryLoader`:
+* Now let's copy some code from `locator`. We need `RegistryLoader` first:
   ```scala
   package org.covid82.registryloader
 
   import java.util.concurrent.{ExecutorService, Executors}
 
   import cats.effect.{Async, ContextShift, Resource, Sync}
+  import fs2.Stream
+
+  import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
+
+  trait RegistryLoader[F[_]] {
+
+    protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
+
+    private def executionContext(implicit F: Sync[F]): Resource[F, (ExecutorService, ECE)] =
+      Resource.make(F.delay {
+        val ec: ExecutorService = Executors.newSingleThreadExecutor()
+        val ece: ECE = EC.fromExecutor(ec)
+        (ec, ece)
+      }) { case (service, _) => F.delay(service.shutdown()) }
+
+    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
+      ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
+      rs <- load(ec, cs, async)
+        .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
+    } yield rs
+  }
+  ```
+
+* Now let's copy `FtpRegistryLoader`:
+  ```
+  package org.covid82.registryloader
+
+  import cats.effect.{Async, ContextShift}
   import fs2.{Pipe, Stream}
   import ray.fs2.ftp.Ftp
   import ray.fs2.ftp.Ftp.connect
   import ray.fs2.ftp.settings.FtpCredentials.credentials
   import ray.fs2.ftp.settings.FtpSettings
 
-  import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
+  import scala.concurrent.{ExecutionContextExecutor => ECE}
 
-  trait RegistryLoader[F[_]] {
+  case class FtpConfig(
+    path: String,
+    host: String,
+    port: Int,
+    user: String,
+    pass: String
+  )
 
-    protected def download(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
+  class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
 
     private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
 
@@ -199,44 +233,12 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       .map(s => s.split('|').toList)
       .filter(s => s(1) != "*")
 
-    private def executionContext(
-      implicit F: Sync[F]
-    ): Resource[F, (ExecutorService, ECE)] = Resource.make(F.delay {
-      val ec: ExecutorService = Executors.newSingleThreadExecutor()
-      val ece: ECE = EC.fromExecutor(ec)
-      (ec, ece)
-    }) { case (service, _) => F.delay(service.shutdown()) }
-
     private def createRows: Pipe[F, List[String], RipeRecord] = _.collect {
       case registry :: cc :: typ :: start :: value :: date :: status :: extensions =>
         RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
     }
 
-    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
-      ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
-      rs <- download(ec, cs, async)
-        .through(dropEmptyLinesAndComments)
-        .through(dropHeader)
-        .through(splitAndDropSummary)
-        .through(createRows)
-        .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
-    } yield rs
-  }
-
-  object RegistryLoader {
-    def apply[F[_]](config: DbConfig): RegistryLoader[F] = new DbRegistryLoader[F](config)
-  }
-
-  case class DbConfig(
-    path: String,
-    host: String,
-    port: Int,
-    user: String,
-    pass: String
-  )
-
-  class DbRegistryLoader[F[_]](config: DbConfig) extends RegistryLoader[F] {
-    protected def download(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
+    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
@@ -244,8 +246,19 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
         stream <- Ftp.readFile[F](config.path)(client)
           .through(fs2.text.utf8Decode)
           .through(fs2.text.lines)
+          .through(dropEmptyLinesAndComments)
+          .through(dropHeader)
+          .through(splitAndDropSummary)
+          .through(createRows)
       } yield stream
     }
+  }
+  ```
+
+* Let's switch back to `RegistryLoader` and create a companion object:
+  ```
+  object RegistryLoader {
+    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
   }
   ```
 
