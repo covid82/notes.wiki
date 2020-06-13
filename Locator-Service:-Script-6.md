@@ -369,7 +369,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
   object Main extends IOApp {
 
-    val dbConfig: DbConfig = DbConfig(
+    val ftpConfig: FtpConfig = FtpConfig(
       path = "/pub/stats/ripencc/delegated-ripencc-latest",
       host = "ftp.ripe.net", port = 21,
       user = "anonymous", pass = ""
@@ -396,7 +396,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       user: String,
       pass: String
     ): Stream[F, Unit] = {
-      val loader = RegistryLoader[F](dbConfig)
+      val loader = RegistryLoader.ftp[F](ftpConfig)
       log("started loading registry") *> {
         val rows = loader.loadRows
         count(rows).flatMap(size => log(s"loaded $size records")) *> {
