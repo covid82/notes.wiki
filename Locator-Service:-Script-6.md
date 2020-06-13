@@ -262,6 +262,17 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
+* Before creating a Postgres impementation we need doobie dependency in `build.sbt`:
+  ```
+  val DoobieVersion = "0.8.6"
+
+    libraryDependencies ++= Seq(
+      // ...
+      "org.tpolecat"           %% "doobie-core"         % DoobieVersion,
+      "org.tpolecat"           %% "doobie-postgres"     % DoobieVersion
+      // ...
+  ```
+
 * Now let's create `RegistryPersister`:
   ```scala
   package org.covid82.registryloader
