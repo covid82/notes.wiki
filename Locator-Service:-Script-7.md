@@ -115,7 +115,7 @@ In this episode we will extend the service read IP registry from a relational da
   ```
 
 * Add `DB_PASS` to `deployment.yaml`:
-  ```
+  ```yaml
             env:
               - name: DB_PASS
                 valueFrom:
