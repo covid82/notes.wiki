@@ -440,7 +440,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     LOAD_FREQUENCY: 5minutes
   ```
 
-* Create file `job.yaml`:
+* Create file `cronjob.yaml`:
   ```yaml
   {{- if .Values.knativeDeploy }}
     {{- else }}
