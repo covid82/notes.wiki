@@ -136,7 +136,7 @@ jx create cluster eks --cluster-name    eks-cluster \
                       --nodes-max       2 \
                       --node-type       t2.xlarge
 ```
-Deselect installation of helm, eksctl, kubectl, aws-authenticator every time it asks to.
+Unselect installation of helm, eksctl, kubectl, aws-authenticator every time it asks to.
 
 #### Fixing ECR issue:
 * Verify that secret is configured incorrectly:
