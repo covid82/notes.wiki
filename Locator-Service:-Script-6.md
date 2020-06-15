@@ -1,4 +1,4 @@
-In this episode we will write IP registry into relational database!
+In this episode we will write IP registry into a relational database!
 
 # Script 6:
 
