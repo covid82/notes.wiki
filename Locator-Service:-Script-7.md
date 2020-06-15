@@ -1,5 +1,4 @@
-In this episode we:
-* extend the service so that it was able to load IP registry mapping from a database;
+In this episode we will extend the service read IP registry from a relational database;
 
 # Script 7
 
