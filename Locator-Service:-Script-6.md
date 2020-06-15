@@ -42,6 +42,11 @@ Let's start with installing Postgres into our cluster!
 
 * Now let's quit the postgres repl `\quit`;
 
+* Now we need to create postgres secret in `jx-staging` namespace. We will use it later:
+  ```
+  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt && kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging && rm postgres-token.txt
+  ```
+
 ## Registry Loader
 
 Now let's switch to the workspace and implement an app that would load RIPE registry and persist it to our database!
@@ -488,11 +493,6 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 * Import the project into jx:
   ```
   jx create project
-  ```
-
-* Create a secret containing postgres password:
-  ```
-  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt && kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging && rm postgres-token.txt
   ```
 
 * Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
