@@ -31,7 +31,7 @@ Let's start with installing Postgres into our cluster!
 
 * Install `psql`:
   ```bash
-  sudo amazon-linux-extras install postgresql10 vim epel
+  sudo amazon-linux-extras install postgresql10 vim epel -y
   ```
 
 * Verify the installation by connecting to the database:
