@@ -432,6 +432,49 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
+* Add environments variables in `values.xml`:
+  ```
+  env:
+    DB_SERVICE:     postgres-db-postgresql.persistence.svc.cluster.local
+    DB_USER:        postgres
+    LOAD_FREQUENCY: 5minutes
+  ```
+
+* Create file `job.yaml`:
+  ```yaml
+  {{- if .Values.knativeDeploy }}
+    {{- else }}
+  apiVersion: batch/v1beta1
+  kind: CronJob
+  metadata:
+    name: {{ template "fullname" . }}
+    labels:
+      draft: {{ default "draft-app" .Values.draft }}
+      chart: "{{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}"
+  spec:
+    schedule: "*/5 * * * *"
+    jobTemplate:
+      spec:
+        template:
+          spec:
+            restartPolicy: OnFailure
+            containers:
+            - name: {{ .Chart.Name }}
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              command: ["java", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseCGroupMemoryLimitForHeap", "-jar", "app.jar"]
+              env:
+                valueFrom:
+                  secretKeyRef:
+                    name: DB_PASS
+                    key:  postgres-password
+  {{- range $pkey, $pval := .Values.env }}
+                - name: {{ $pkey }}
+                  value: {{ quote $pval }}
+  {{- end }}
+  {{- end }}
+
+  ```
+
 * Commit the changes:
   ```bash
   cd $WORKSPACE_DIR/registry-loader
@@ -444,17 +487,12 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
 * Import the project into jx:
   ```
-  jx create import
+  jx create project
+  ```
+
+* Create a secret containing postgres password:
+  ```
+  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt & kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging & rm postgres-token.txt
   ```
 
 * Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
-
-* Add env variables to `values.yaml`:
-  > Note that you should replace ??? with the output of the following command: ` kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode && echo ""`
-  ```
-  env:
-    DB_SERVICE:     postgres-db-postgresql.persistence.svc.cluster.local
-    DB_USER:        postgres
-    DB_PASS:        ???
-    LOAD_FREQUENCY: 5minutes
-  ```
