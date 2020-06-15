@@ -442,7 +442,6 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   env:
     DB_SERVICE:     postgres-db-postgresql.persistence.svc.cluster.local
     DB_USER:        postgres
-    LOAD_FREQUENCY: 5minutes
   ```
 
 * Create file `cronjob.yaml`:
