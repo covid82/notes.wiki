@@ -1,4 +1,4 @@
-In this episode we will persist IP registry into Postgres!
+In this episode we will write IP registry into relational database!
 
 # Script 6:
 
