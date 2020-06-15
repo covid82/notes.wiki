@@ -492,7 +492,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
 * Create a secret containing postgres password:
   ```
-  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt & kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging & rm postgres-token.txt
+  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt && kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging && rm postgres-token.txt
   ```
 
 * Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
