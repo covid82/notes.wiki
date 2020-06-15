@@ -467,10 +467,11 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
               image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
               command: ["java", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseCGroupMemoryLimitForHeap", "-jar", "app.jar"]
               env:
-                valueFrom:
-                  secretKeyRef:
-                    name: DB_PASS
-                    key:  postgres-password
+                - name: DB_PASS
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-token
+                      key:  password
   {{- range $pkey, $pval := .Values.env }}
                 - name: {{ $pkey }}
                   value: {{ quote $pval }}
