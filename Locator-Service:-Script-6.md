@@ -24,6 +24,11 @@ Let's start with installing Postgres into our cluster!
   helm install bitnami/postgresql postgres-db --namespace persistence
   ```
 
+* Create postgres secret in `jx-staging` namespace (we will need it later):
+  ```
+  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt && kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging && rm postgres-token.txt
+  ```
+
 * Install `psql`:
   ```bash
   sudo amazon-linux-extras install postgresql10 vim epel
@@ -41,11 +46,6 @@ Let's start with installing Postgres into our cluster!
 * Let's connect to the newly created database by typing `\c registry`;
 
 * Now let's quit the postgres repl `\quit`;
-
-* Now we need to create postgres secret in `jx-staging` namespace. We will use it later:
-  ```
-  kubectl get secret postgres-db-postgresql -n persistence -o jsonpath="{.data.postgresql-password}" | base64 --decode >> postgres-token.txt && kubectl create secret generic postgres-token --from-file=password=./postgres-token.txt -n jx-staging && rm postgres-token.txt
-  ```
 
 ## Registry Loader
 
