@@ -131,10 +131,10 @@ jx create cluster eks --cluster-name    eks-cluster \
                       --domain          covid82.org \
                       --zones           eu-central-1a,eu-central-1b \
                       --docker-registry {aws_account}.dkr.ecr.{region}.amazonaws.com \
-                      --nodes           2 \
-                      --nodes-min       2 \
+                      --nodes           1 \
+                      --nodes-min       1 \
                       --nodes-max       2 \
-                      --node-type       t2.medium
+                      --node-type       t2.xlarge
 ```
 Deselect installation of helm, eksctl, kubectl, aws-authenticator every time it asks to.
 
