@@ -107,13 +107,21 @@ In this episode we will extend the service read IP registry from a relational da
   ```
 
 * Let's update `values.yaml`:
-  > Note that you should replace ??? with the output of the following command: ` kubectl get secret --namespace postgres-db persistence-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode && echo ""`
   ```yaml
   DB_SERVICE:     "jdbc:postgresql://postgres-db-postgresql.persistence.svc.cluster.local:5432/registry?protocolVersion=3&stringtype=unspecified&socketTimeout=300&tcpKeepAlive=true"
   DB_DRIVER:      "org.postgresql.Driver"
   DB_USER:        "postgres"
-  DB_PASS:         ???
   LOAD_FREQUENCY: "5minutes"
+  ```
+
+* Add `DB_PASS` to `deployment.yaml`:
+  ```
+            env:
+              - name: DB_PASS
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-token
+                    key:  password
   ```
 
 * Run `Postgres` in `docker`:
