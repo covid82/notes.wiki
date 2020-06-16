@@ -47,7 +47,7 @@ Let's start with installing Postgres into our cluster!
 
 * Now let's quit the postgres repl `\quit`;
 
-## Registry Loader
+## Registry Reader
 
 Now let's switch to the workspace and implement an app that would load RIPE registry and persist it to our database!
 
@@ -177,7 +177,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     // ...
   ```
 
-* Now let's copy some code from `locator`. We need `RegistryLoader` first:
+* Now let's copy some code from `locator`. We need `RegistryReader` first:
   ```scala
   package org.covid82.registryloader
 
@@ -188,7 +188,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
   import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
 
-  trait RegistryLoader[F[_]] {
+  trait RegistryReader[F[_]] {
 
     protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
 
@@ -207,7 +207,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
-* Now let's copy `FtpRegistryLoader`:
+* Now let's copy `FtpRegistryReader`:
   ```scala
   package org.covid82.registryloader
 
@@ -228,7 +228,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     pass: String
   )
 
-  class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
+  class FtpRegistryReader[F[_]](config: FtpConfig) extends RegistryReader[F] {
 
     private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
 
@@ -260,10 +260,10 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
-* Let's switch back to `RegistryLoader` and create a companion object:
+* Let's switch back to `RegistryReader` and create a companion object:
   ```scala
-  object RegistryLoader {
-    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+  object RegistryReader {
+    def ftp[F[_]](config: FtpConfig): RegistryReader[F] = new FtpRegistryReader[F](config)
   }
   ```
 
@@ -278,7 +278,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       // ...
   ```
 
-* Now let's create `RegistryPersister`:
+* Now let's create `RegistryWriter`:
   ```scala
   package org.covid82.registryloader
 
@@ -292,7 +292,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   import doobie.util.transactor.Transactor
   import doobie.util.transactor.Transactor.Aux
 
-  object RegistryPersister {
+  object RegistryWriter {
 
     private def xa[F[_] : Async : ContextShift](
       service: String,
@@ -366,7 +366,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   import cats.effect.{ExitCode, IO, IOApp, Sync}
   import cats.kernel.Monoid
   import org.covid82.registryloader.AppRoutes.monitoringRoute
-  import org.covid82.registryloader.RegistryPersister.persist
+  import org.covid82.registryloader.RegistryWriter.persist
   import org.http4s.server.blaze.BlazeServerBuilder
   import org.http4s.implicits._
   import fs2.Stream._
@@ -401,7 +401,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       user: String,
       pass: String
     ): Stream[F, Unit] = {
-      val loader = RegistryLoader.ftp[F](ftpConfig)
+      val loader = RegistryReader.ftp[F](ftpConfig)
       log("started loading registry") *> {
         val rows = loader.loadRows
         count(rows).flatMap(size => log(s"loaded $size records")) *> {
