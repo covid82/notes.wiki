@@ -73,7 +73,7 @@ In this episode we:
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](config: FtpConfig): Stream[F, Nothing] = {
       for {
         ripeService <- Stream.eval(Applicative[F].pure(RipeService[F](config)))
-        registry <- ripeService.load
+        registry <- ripeService.read
         routes = monitoringRoutes[F] <+> apiRoutes[F](ripeService, registry)
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
@@ -134,7 +134,7 @@ In this episode we:
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](config: FtpConfig, blocker: Blocker): Stream[F, Nothing] = {
       for {
         ripeService <- Stream.eval(Applicative[F].pure(RipeService[F](config)))
-        registry <- ripeService.load
+        registry <- ripeService.read
         routes = monitoringRoutes[F] <+> staticFilesRoute(blocker) <+> apiRoutes[F](ripeService, registry)
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
