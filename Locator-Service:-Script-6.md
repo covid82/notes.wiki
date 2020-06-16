@@ -97,7 +97,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
 * Open the project in Idea;
 
-* Create a new git branch `REGISTRY-LOADER-1` from `master`;
+* Create a new git branch `LOCATOR-6` from `master`;
 
 * Create package `org.covid82.registryloader`;
 
@@ -484,8 +484,8 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```bash
   cd $WORKSPACE_DIR/registry-loader
   git add .
-  git commit -m "REGISTRY-LOADER-1: Introduced doobie"
-  git push --set-upstream origin REGISTRY-LOADER-1
+  git commit -m "LOCATOR-6: Introduced doobie"
+  git push --set-upstream origin LOCATOR-6
   ```
 
 * Go to https://github.com/covid82/registry-loader, create pull request and merge the changes to `master`;
@@ -495,4 +495,4 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   jx create project
   ```
 
-* Once the pipeline is complete, switch to master, checkout remote changes and merge master into `REGISTRY-LOADER-1`;
+* Once the pipeline is complete, switch to master, checkout remote changes and merge master into `LOCATOR-6`;
