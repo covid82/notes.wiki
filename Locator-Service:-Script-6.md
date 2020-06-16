@@ -403,7 +403,24 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
-* Add environments variables in `values.xml`:
+* Commit the changes:
+  ```bash
+  cd $WORKSPACE_DIR/registry-loader
+  git add .
+  git commit -m "LOCATOR-6: Introduced doobie"
+  git push --set-upstream origin LOCATOR-6
+  ```
+
+* Go to https://github.com/covid82/registry-loader, create pull request and merge the changes to `master`;
+
+* Import the project into jx:
+  ```
+  jx create project
+  ```
+
+* Once the pipeline is complete, switch to master, checkout remote changes and merge master into `LOCATOR-6` and switch to `LOCATOR-6`;
+
+* You should see new files created by `jx`. Let's add environments variables to `values.xml`:
   ```
   env:
     DB_SERVICE:     postgres-db-postgresql.persistence.svc.cluster.local
@@ -450,15 +467,6 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   ```bash
   cd $WORKSPACE_DIR/registry-loader
   git add .
-  git commit -m "LOCATOR-6: Introduced doobie"
+  git commit -m "LOCATOR-6: Added cronjob.yaml and added environment variables"
   git push --set-upstream origin LOCATOR-6
   ```
-
-* Go to https://github.com/covid82/registry-loader, create pull request and merge the changes to `master`;
-
-* Import the project into jx:
-  ```
-  jx create project
-  ```
-
-* Once the pipeline is complete, switch to master, checkout remote changes and merge master into `LOCATOR-6`;
