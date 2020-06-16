@@ -10,7 +10,7 @@ In this episode we:
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
-* Switch to master branch, pull changes and create a new git branch LOCATOR-3 from master;
+* Switch to master branch, pull changes and create a new git branch `LOCATOR-3` from master;
 
 * Now we would like to modify our app so that it could lookup country codes by IP addresses. Let's start with implementing a binary search function to locator package object:
   ```scala
