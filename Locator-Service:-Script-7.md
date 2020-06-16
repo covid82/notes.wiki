@@ -9,7 +9,7 @@ In this episode we will extend the service read IP registry from a relational da
 
 * Switch to master branch, pull changes and create a new git branch LOCATOR-7 from master;
 
-* Now we are ready to implement database loader;
+* Now we are ready to implement database reader;
 
 * Let's add doobie dependency to `build.sbt`:
   ```
@@ -22,7 +22,7 @@ In this episode we will extend the service read IP registry from a relational da
       // ...
   ```
 
-* Let's create initial version of class `DbRegistryLoader`:
+* Let's create initial version of class `DbRegistryReader`:
   ```scala
   package org.covid82.locator
 
@@ -44,7 +44,7 @@ In this episode we will extend the service read IP registry from a relational da
     delay: FiniteDuration
   )
 
-  class DbRegistryLoader[F[_]](config: DbConfig) extends RegistryLoader[F] {
+  class DbRegistryReader[F[_]](config: DbConfig) extends RegistryReader[F] {
 
     val selectQueryFragment: fragment.Fragment =
       sql"SELECT registry, cc, typ, start, value, date, status, extensions FROM row"
@@ -67,14 +67,14 @@ In this episode we will extend the service read IP registry from a relational da
   }
   ```
 
-* Now let's add `db` function to `RegistryLoader`:
+* Now let's add `db` function to `RegistryReader`:
   ```scala
-  object RegistryLoader {
-    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] =
-      new FtpRegistryLoader[F](config)
+  object RegistryReader {
+    def ftp[F[_]](config: FtpConfig): RegistryReader[F] =
+      new FtpRegistryReader[F](config)
 
-    def db[F[_] : Async : ContextShift](config: DbConfig): RegistryLoader[F] =
-      new DbRegistryLoader[F](config)
+    def db[F[_] : Async : ContextShift](config: DbConfig): RegistryReader[F] =
+      new DbRegistryReader[F](config)
   }
   ```
 
@@ -97,7 +97,7 @@ In this episode we will extend the service read IP registry from a relational da
       entryPoint[IO].use { implicit entryPoint =>
         SignallingRef[IO, Option[IpRegistry]](Option.empty).flatMap { registryRef =>
           AppServer
-            .stream[IO](RegistryLoader.db[IO](config), registryRef)
+            .stream[IO](RegistryReader.db[IO](config), registryRef)
             .compile
             .drain
             .as(ExitCode.Success)
