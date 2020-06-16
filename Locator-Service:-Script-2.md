@@ -32,7 +32,7 @@ In this episode we:
       // ...
   ```
 
-* Now let's create class `FtpRegistryLoader` in the same package:
+* Now let's create class `FtpRegistryReader` in the same package:
   ```scala
   package org.covid82.locator
 
@@ -52,7 +52,7 @@ In this episode we:
     pass: String
   )
 
-  class FtpRegistryLoader[F[_]](config: FtpConfig) {
+  class FtpRegistryReader[F[_]](config: FtpConfig) {
     protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
@@ -74,7 +74,7 @@ In this episode we:
   import cats.effect.ExitCode
   import scala.concurrent.ExecutionContext
 
-  object FtpRegistryLoader extends IOApp {
+  object FtpRegistryReader extends IOApp {
     implicit val ece: ECE = ExecutionContext.global
 
     override def run(args: List[String]): IO[ExitCode] = {
@@ -84,7 +84,7 @@ In this episode we:
         user = "anonymous", pass = ""
       )
       for {
-        s <- new FtpRegistryLoader[IO](config).load.take(10)
+        s <- new FtpRegistryReader[IO](config).load.take(10)
         _ <- Stream.eval_(IO(println(s)))
       } yield s
     }.compile.drain.as(ExitCode.Success)
@@ -92,7 +92,7 @@ In this episode we:
   ```
 
 * Let's run it.
-  > If you have an error saying that `FtpRegistryLoader` is not found please restart Idea. It should resolve the problem.
+  > If you have an error saying that `FtpRegistryReader` is not found please restart Idea. It should resolve the problem.
 
   The app should print something like this:
   ```
@@ -153,7 +153,7 @@ In this episode we:
   }
   ```
 
-* Let's get back to `FtpRegistryLoader`, create trait `RegistryLoader` and extends `FtpRegistryLoader` from this trait. Let's also delete `FtpRegistryLoader` object as we will not need it:
+* Let's get back to `FtpRegistryReader`, create trait `RegistryLoader` and extends `FtpRegistryReader` from this trait. Let's also delete `FtpRegistryReader` object as we will not need it:
   ```scala
   package org.covid82.locator
 
@@ -205,7 +205,7 @@ In this episode we:
   }
 
   object RegistryLoader {
-    def apply[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+    def apply[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryReader[F](config)
   }
 
   case class FtpConfig(
@@ -216,7 +216,7 @@ In this episode we:
     pass: String
   )
 
-  class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
+  class FtpRegistryReader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
     protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
