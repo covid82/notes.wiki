@@ -205,7 +205,7 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
-* And finally let's pull `RegistryReader` instance out from `RipeService` by replacing `` with `registryReader: RegistryReader[F]`:
+* And finally let's pull `RegistryReader` instance out from `RipeService` by replacing `config: FtpConfig` with `registryReader: RegistryReader[F]`:
   in `RipeService`:
   ```scala
   package org.covid82.locator
