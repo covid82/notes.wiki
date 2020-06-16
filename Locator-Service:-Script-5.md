@@ -25,13 +25,13 @@ Let's slightly refactor `RipeService`...
   }
   ```
 
-* Now let's reimplement method `load` so that it updated `registryRef`:
+* Now let's reimplement method `read` so that it updated `registryRef`:
   ```scala
   import cats.syntax.apply._
   import cats.syntax.functor._
-  def load(registryRef: SignallingRef[F, Option[IpRegistry]]): F[Int] = {
+  def read(registryRef: SignallingRef[F, Option[IpRegistry]]): F[Int] = {
     for {
-      records <- RegistryReader[F](config).loadRows.fold(List.empty[IpRecord]) {
+      records <- RegistryReader[F](config).readRows.fold(List.empty[IpRecord]) {
         case (acc, record) => (record.range, record.cc) :: acc
       }
       _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -57,9 +57,9 @@ Let's slightly refactor `RipeService`...
     config: FtpConfig,
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
-    def load: F[Int] = {
+    def read: F[Int] = {
       for {
-        records <- RegistryReader[F](config).loadRows.fold(List.empty[IpRecord]) {
+        records <- RegistryReader[F](config).readRows.fold(List.empty[IpRecord]) {
           case (acc, record) => (record.range, record.cc) :: acc
         }
         _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -105,10 +105,10 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
-* Now we have everything to implement `load` endpoint:
+* Now we have everything to implement `read` endpoint:
   ```scala
       case POST -> Root / "api" / "load" => entryPoint.root("load").use { span =>
-        ripeService.load.flatMap { size =>
+        ripeService.read.flatMap { size =>
           span.put("registrySize" -> size) *> Ok(s"Loaded $size records")
         }
       }
@@ -158,7 +158,7 @@ Let's slightly refactor `RipeService`...
 * Now let's open `AppServer` and fix it. We need to do the following steps:
   * add argument `registryRef: SignallingRef[F, Option[IpRegistry]]`;
   * create a `RipeService` instance in the for comprehention `ripeService <- Stream(RipeService[F](config, registryRef))`;
-  * replace `registry <- RipeService[F](config).load` with code that initiates registry load `_ <- Stream.eval(ripeService.load.start)` (we need to import `cats.effect.syntax.concurrent._` for `start` syntax);
+  * replace `registry <- RipeService[F](config).read` with code that initiates registry read `_ <- Stream.eval(ripeService.read.start)` (we need to import `cats.effect.syntax.concurrent._` for `start` syntax);
   * feed `ripeService` into `monitoringRoutes` and `apiRoutes`;
 
   After the changes the code look like this:
@@ -175,7 +175,7 @@ Let's slightly refactor `RipeService`...
     ): Stream[F, Nothing] = {
       for {
         ripeService <- Stream(RipeService[F](config, registryRef))
-        _ <- Stream.eval(ripeService.load.start)
+        _ <- Stream.eval(ripeService.read.start)
         routes = monitoringRoutes[F](ripeService) <+>
           staticFilesRoute(blocker) <+>
           apiRoutes[F](ripeService)
@@ -221,9 +221,9 @@ Let's slightly refactor `RipeService`...
     registryReader: RegistryReader[F],
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
-    def load: F[Int] = {
+    def read: F[Int] = {
       for {
-        records <- registryReader.loadRows.fold(List.empty[IpRecord]) {
+        records <- registryReader.readRows.fold(List.empty[IpRecord]) {
           case (acc, record) => (record.range, record.cc) :: acc
         }
         _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -264,7 +264,7 @@ Let's slightly refactor `RipeService`...
     ): Stream[F, Nothing] = {
       for {
         ripeService <- Stream(RipeService[F](registryReader, registryRef))
-        _ <- Stream.eval(ripeService.load.start)
+        _ <- Stream.eval(ripeService.read.start)
         routes = monitoringRoutes[F](ripeService) <+>
           staticFilesRoute(blocker) <+>
           apiRoutes[F](ripeService)
@@ -325,7 +325,7 @@ Let's slightly refactor `RipeService`...
   }
   ```
 
-* Before we commit the changes let's do a bit of refactoring. Let's extract classes `FtpConfig` and `FtpRegistryReader` from `RegistryReader` into a separate file `FtpRegistryReader`. Then let's modify both classes - `RegistryReader` and `FtpRegistryReader`. We need to change signature of `RegistryReader.load` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
+* Before we commit the changes let's do a bit of refactoring. Let's extract classes `FtpConfig` and `FtpRegistryReader` from `RegistryReader` into a separate file `FtpRegistryReader`. Then let's modify both classes - `RegistryReader` and `FtpRegistryReader`. We need to change signature of `RegistryReader.read` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
   `RegistryReader`:
   ```scala
   package org.covid82.locator
@@ -339,7 +339,7 @@ Let's slightly refactor `RipeService`...
 
   trait RegistryReader[F[_]] {
 
-    protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
+    protected def read(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
 
     private def executionContext(implicit F: Sync[F]): Resource[F, (ExecutorService, ECE)] =
       Resource.make(F.delay {
@@ -348,9 +348,9 @@ Let's slightly refactor `RipeService`...
         (ec, ece)
       }) { case (service, _) => F.delay(service.shutdown()) }
 
-    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
+    def readRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
       ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
-      rs <- load(ec, cs, async)
+      rs <- read(ec, cs, async)
         .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
     } yield rs
   }
@@ -395,7 +395,7 @@ Let's slightly refactor `RipeService`...
         RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
     }
 
-    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
+    protected def read(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
