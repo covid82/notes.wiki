@@ -21,7 +21,7 @@ Let's start with installing Postgres into our cluster!
 
 * Install Postgres:
   ```bash
-  helm install bitnami/postgresql postgres-db --namespace persistence
+  helm install bitnami/postgresql --name postgres-db --namespace persistence
   ```
 
 * Create postgres secret in `jx-staging` namespace (we will need it later):
