@@ -333,10 +333,15 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
   import cats.effect.{ExitCode, IO, IOApp, Sync}
   import cats.kernel.Monoid
-  import org.covid82.registryloader.RegistryWriter.write
+  import org.covid82.registryloader.AppRoutes.monitoringRoute
+  import org.covid82.registryloader.RegistryPersister.persist
   import org.http4s.server.blaze.BlazeServerBuilder
+  import org.http4s.implicits._
   import fs2.Stream._
   import cats.kernel.instances.int.catsKernelStdGroupForInt
+  import fs2.Stream
+  import cats.effect.{ConcurrentEffect, Timer, Async, ContextShift}
+  import cats.syntax.apply._
 
   object Main extends IOApp {
 
@@ -345,11 +350,6 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       host = "ftp.ripe.net", port = 21,
       user = "anonymous", pass = ""
     )
-
-    import scala.concurrent.duration._
-    import fs2.Stream
-    import cats.effect.{ConcurrentEffect, Timer, Async, ContextShift}
-    import cats.syntax.apply._
 
     def server[F[_] : ConcurrentEffect : Timer]: Stream[F, Nothing] = BlazeServerBuilder[F]
       .bindHttp(host = "0.0.0.0", port = 8080)
@@ -362,16 +362,16 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
     def sum[F[_], A: Monoid](s: Stream[F, A]): Stream[F, A] = s.foldMonoid
 
-    def read[F[_] : Timer : Async : ContextShift](
+    def load[F[_] : Timer : Async : ContextShift](
       service: String,
       user: String,
       pass: String
     ): Stream[F, Unit] = {
-      val reader = RegistryReader.ftp[F](ftpConfig)
-      log("started reading registry") *> {
-        val rows = reader.readRows
+      val loader = RegistryLoader.ftp[F](ftpConfig)
+      log("started loading registry") *> {
+        val rows = loader.loadRows
         count(rows).flatMap(size => log(s"loaded $size records")) *> {
-          sum(rows.through(write(service, user, pass))).flatMap { count =>
+          sum(rows.through(persist(service, user, pass))).flatMap { count =>
             log(s"saved $count records into database")
           }
         }.drain
@@ -379,26 +379,18 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     }
 
     override def run(args: List[String]): IO[ExitCode] = for {
-      (service, user, pass, delay) <- IO.delay {
+      (service, user, pass) <- IO.delay {
         val service = sys.env.getOrElse("DB_SERVICE", "localhost:5432")
         val user = sys.env.getOrElse("DB_USER", "postgres")
         val pass = sys.env.getOrElse("DB_PASS", "postgres")
-        val delay = sys.env.getOrElse("LOAD_FREQUENCY", "5minutes")
-        (service, user, pass, delay)
+        (service, user, pass)
       }
       _ <- {
-        import scala.util.Try
-        val readAndWrite = read[IO](service, user, pass)
-        val duration = Try(Duration(delay))
-          .map(duration => FiniteDuration(duration.length, duration.unit))
-          .getOrElse(1.day)
-        val stream = readAndWrite ++ Stream.awakeEvery[IO](duration) *> readAndWrite
-        stream.drain.attempt.flatMap {
+        load[IO](service, user, pass).drain.attempt.flatMap {
           case Left(throwable) => Stream.eval(IO.delay(println("error: " + throwable)))
           case Right(value) => Stream(value)
         }.compile.drain
-      }.start
-      _ <- server[IO].compile.drain
+      }
     } yield ExitCode.Success
   }
   ```
