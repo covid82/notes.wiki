@@ -7,7 +7,7 @@ In this episode we will extend the service read IP registry from a relational da
   export WORKSPACE_DIR=$HOME/dev/workspaces
   ```
 
-* Switch to master branch, pull changes and create a new git branch LOCATOR-7 from master;
+* Switch to master branch, pull changes and create a new git branch `LOCATOR-7` from `master`;
 
 * Now we are ready to implement database reader;
 
