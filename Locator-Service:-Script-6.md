@@ -477,3 +477,5 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   git commit -m "LOCATOR-6: Added cronjob.yaml and added environment variables"
   git push --set-upstream origin LOCATOR-6
   ```
+
+* Go to https://github.com/covid82/locator, create pull request and merge the changes to master;
