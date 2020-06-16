@@ -31,7 +31,7 @@ Let's slightly refactor `RipeService`...
   import cats.syntax.functor._
   def load(registryRef: SignallingRef[F, Option[IpRegistry]]): F[Int] = {
     for {
-      records <- RegistryLoader[F](config).loadRows.fold(List.empty[IpRecord]) {
+      records <- RegistryReader[F](config).loadRows.fold(List.empty[IpRecord]) {
         case (acc, record) => (record.range, record.cc) :: acc
       }
       _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -59,7 +59,7 @@ Let's slightly refactor `RipeService`...
 
     def load: F[Int] = {
       for {
-        records <- RegistryLoader[F](config).loadRows.fold(List.empty[IpRecord]) {
+        records <- RegistryReader[F](config).loadRows.fold(List.empty[IpRecord]) {
           case (acc, record) => (record.range, record.cc) :: acc
         }
         _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -205,7 +205,7 @@ Let's slightly refactor `RipeService`...
     }
   ```
 
-* And finally let's pull `RegistryLoader` instance out from `RipeService` by replacing `` with `registryLoader: RegistryLoader[F]`:
+* And finally let's pull `RegistryReader` instance out from `RipeService` by replacing `` with `registryReader: RegistryReader[F]`:
   in `RipeService`:
   ```scala
   package org.covid82.locator
@@ -218,12 +218,12 @@ Let's slightly refactor `RipeService`...
   import cats.instances.bigInt._
 
   case class RipeService[F[_] : Effect : ContextShift : Timer](
-    registryLoader: RegistryLoader[F],
+    registryReader: RegistryReader[F],
     registryRef: SignallingRef[F, Option[IpRegistry]]) {
 
     def load: F[Int] = {
       for {
-        records <- registryLoader.loadRows.fold(List.empty[IpRecord]) {
+        records <- registryReader.loadRows.fold(List.empty[IpRecord]) {
           case (acc, record) => (record.range, record.cc) :: acc
         }
         _ <- Stream.eval(registryRef.set(Option(records.sorted.toVector)))
@@ -256,14 +256,14 @@ Let's slightly refactor `RipeService`...
   object AppServer {
 
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](
-      registryLoader: RegistryLoader[F],
+      registryReader: RegistryReader[F],
       registryRef: SignallingRef[F, Option[IpRegistry]]
     )(implicit
       blocker: Blocker,
       entryPoint: EntryPoint[F]
     ): Stream[F, Nothing] = {
       for {
-        ripeService <- Stream(RipeService[F](registryLoader, registryRef))
+        ripeService <- Stream(RipeService[F](registryReader, registryRef))
         _ <- Stream.eval(ripeService.load.start)
         routes = monitoringRoutes[F](ripeService) <+>
           staticFilesRoute(blocker) <+>
@@ -276,10 +276,10 @@ Let's slightly refactor `RipeService`...
     }.drain
   }
   ```
-  ... rename function `apply` to `ftp` in `RegistryLoader` companion object:
+  ... rename function `apply` to `ftp` in `RegistryReader` companion object:
   ```scala
-  object RegistryLoader {
-    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+  object RegistryReader {
+    def ftp[F[_]](config: FtpConfig): RegistryReader[F] = new FtpRegistryReader[F](config)
   }
   ```
   ... and use it in `Main` object:
@@ -315,7 +315,7 @@ Let's slightly refactor `RipeService`...
         entryPoint[IO].use { implicit entryPoint =>
           SignallingRef[IO, Option[IpRegistry]](Option.empty).flatMap { registryRef =>
             AppServer
-              .stream[IO](RegistryLoader.ftp[IO](config), registryRef)
+              .stream[IO](RegistryReader.ftp[IO](config), registryRef)
               .compile
               .drain
               .as(ExitCode.Success)
@@ -325,8 +325,8 @@ Let's slightly refactor `RipeService`...
   }
   ```
 
-* Before we commit the changes let's do a bit of refactoring. Let's extract classes `FtpConfig` and `FtpRegistryLoader` from `RegistryLoader` into a separate file `FtpRegistryLoader`. Then let's modify both classes - `RegistryLoader` and `FtpRegistryLoader`. We need to change signature of `RegistryLoader.load` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
-  `RegistryLoader`:
+* Before we commit the changes let's do a bit of refactoring. Let's extract classes `FtpConfig` and `FtpRegistryReader` from `RegistryReader` into a separate file `FtpRegistryReader`. Then let's modify both classes - `RegistryReader` and `FtpRegistryReader`. We need to change signature of `RegistryReader.load` so that it returned `Stream[F, RipeRecord]` rather than `Stream[F, String]`. In order to do that we also need to move functions `dropEmptyLinesAndComments`, `dropHeader`, `splitAndDropSummary` and `createRows`:
+  `RegistryReader`:
   ```scala
   package org.covid82.locator
 
@@ -337,7 +337,7 @@ Let's slightly refactor `RipeService`...
 
   import scala.concurrent.{ExecutionContext => EC, ExecutionContextExecutor => ECE}
 
-  trait RegistryLoader[F[_]] {
+  trait RegistryReader[F[_]] {
 
     protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
 
@@ -355,11 +355,11 @@ Let's slightly refactor `RipeService`...
     } yield rs
   }
 
-  object RegistryLoader {
-    def ftp[F[_]](config: FtpConfig): RegistryLoader[F] = new FtpRegistryLoader[F](config)
+  object RegistryReader {
+    def ftp[F[_]](config: FtpConfig): RegistryReader[F] = new FtpRegistryReader[F](config)
   }
   ```
-  `FtpRegistryLoader`:
+  `FtpRegistryReader`:
   ```scala
   package org.covid82.locator
 
@@ -380,7 +380,7 @@ Let's slightly refactor `RipeService`...
     pass: String
   )
 
-  class FtpRegistryLoader[F[_]](config: FtpConfig) extends RegistryLoader[F] {
+  class FtpRegistryReader[F[_]](config: FtpConfig) extends RegistryReader[F] {
 
     private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
 
