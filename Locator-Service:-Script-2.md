@@ -53,7 +53,7 @@ In this episode we:
   )
 
   class FtpRegistryReader[F[_]](config: FtpConfig) {
-    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
+    protected def read(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
@@ -170,7 +170,7 @@ In this episode we:
 
   trait RegistryReader[F[_]] {
 
-    protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
+    protected def read(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, String]
 
     private def dropEmptyLinesAndComments: Pipe[F, String, String] = _.filter(_.trim.nonEmpty).filter(!_.startsWith("#"))
 
@@ -195,7 +195,7 @@ In this episode we:
 
     def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
       ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
-      rs <- load(ec, cs, async)
+      rs <- read(ec, cs, async)
         .through(dropEmptyLinesAndComments)
         .through(dropHeader)
         .through(splitAndDropSummary)
@@ -217,7 +217,7 @@ In this episode we:
   )
 
   class FtpRegistryReader[F[_]](config: FtpConfig) extends RegistryReader[F] {
-    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
+    protected def read(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, String] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
