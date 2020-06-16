@@ -57,7 +57,7 @@ In this episode we will extend the service read IP registry from a relational da
       blocker = Blocker.liftExecutionContext(ExecutionContexts.synchronous)
     )
 
-    override protected def load(
+    override protected def read(
       implicit ec: ECE, cs: ContextShift[F], as: Async[F]
     ): Stream[F, RipeRecord] =
       selectQueryFragment
@@ -135,7 +135,7 @@ In this episode we will extend the service read IP registry from a relational da
   ```bash
   cd $WORKSPACE_DIR/locator
   git add .
-  git commit -m "LOCATOR-7: Implemented load from database functionality"
+  git commit -m "LOCATOR-7: Implemented read from database functionality"
   git push --set-upstream origin LOCATOR-7
   ```
 
