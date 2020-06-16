@@ -328,7 +328,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
         | insert into row (registry, cc, typ, start, value, date, status, extensions)
         | values (?, ?, ?, ?, ?, ?, ?, ?)""".stripMargin
 
-    def persist[F[_] : Async : ContextShift](
+    def write[F[_] : Async : ContextShift](
       service: String,
       user: String,
       pass: String
@@ -366,7 +366,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   import cats.effect.{ExitCode, IO, IOApp, Sync}
   import cats.kernel.Monoid
   import org.covid82.registryloader.AppRoutes.monitoringRoute
-  import org.covid82.registryloader.RegistryWriter.persist
+  import org.covid82.registryloader.RegistryWriter.write
   import org.http4s.server.blaze.BlazeServerBuilder
   import org.http4s.implicits._
   import fs2.Stream._
@@ -405,7 +405,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       log("started reading registry") *> {
         val rows = reader.readRows
         count(rows).flatMap(size => log(s"loaded $size records")) *> {
-          sum(rows.through(persist(service, user, pass))).flatMap { count =>
+          sum(rows.through(write(service, user, pass))).flatMap { count =>
             log(s"saved $count records into database")
           }
         }.drain
@@ -422,11 +422,11 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       }
       _ <- {
         import scala.util.Try
-        val readAndPersist = read[IO](service, user, pass)
+        val readAndWrite = read[IO](service, user, pass)
         val duration = Try(Duration(delay))
           .map(duration => FiniteDuration(duration.length, duration.unit))
           .getOrElse(1.day)
-        val stream = readAndPersist ++ Stream.awakeEvery[IO](duration) *> readAndPersist
+        val stream = readAndWrite ++ Stream.awakeEvery[IO](duration) *> readAndWrite
         stream.drain.attempt.flatMap {
           case Left(throwable) => Stream.eval(IO.delay(println("error: " + throwable)))
           case Right(value) => Stream(value)
