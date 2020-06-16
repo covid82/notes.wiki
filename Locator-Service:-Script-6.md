@@ -421,7 +421,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 * Once the pipeline is complete, switch to master, checkout remote changes and merge master into `LOCATOR-6` and switch to `LOCATOR-6`;
 
 * You should see new files created by `jx`. Let's add environments variables to `values.xml`:
-  ```
+  ```yaml
   env:
     DB_SERVICE:     postgres-db-postgresql.persistence.svc.cluster.local
     DB_USER:        postgres
