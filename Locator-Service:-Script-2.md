@@ -84,7 +84,7 @@ In this episode we:
         user = "anonymous", pass = ""
       )
       for {
-        s <- new FtpRegistryReader[IO](config).load.take(10)
+        s <- new FtpRegistryReader[IO](config).read.take(10)
         _ <- Stream.eval_(IO(println(s)))
       } yield s
     }.compile.drain.as(ExitCode.Success)
@@ -193,7 +193,7 @@ In this episode we:
         RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
     }
 
-    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
+    def readRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
       ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
       rs <- read(ec, cs, async)
         .through(dropEmptyLinesAndComments)
@@ -240,8 +240,8 @@ In this episode we:
   class RipeService[F[_] : Effect : ContextShift : Timer](config: FtpConfig) {
     val ripe: RegistryReader[F] = RegistryReader[F](config)
 
-    def load: Stream[F, IpRegistry] =
-      ripe.loadRows.fold(List.empty[IpRecord]) {
+    def read: Stream[F, IpRegistry] =
+      ripe.readRows.fold(List.empty[IpRecord]) {
         case (acc, record) => (record.range, record.cc) :: acc
       }.map(_.sorted.toVector)
   }
@@ -263,7 +263,7 @@ In this episode we:
   object AppServer {
     def stream[F[_] : ConcurrentEffect : ContextShift : Timer](config: FtpConfig): Stream[F, Nothing] = {
       for {
-        registry <- RipeService[F](config).load
+        registry <- RipeService[F](config).read
         _ <- Stream.eval_(Sync[F].delay(registry.take(10).foreach(println)))
         exitCode <- BlazeServerBuilder[F]
           .bindHttp(8080, "0.0.0.0")
