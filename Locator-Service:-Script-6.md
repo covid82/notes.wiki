@@ -190,7 +190,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
   trait RegistryReader[F[_]] {
 
-    protected def load(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
+    protected def read(implicit ec: ECE, cs: ContextShift[F], a: Async[F]): Stream[F, RipeRecord]
 
     private def executionContext(implicit F: Sync[F]): Resource[F, (ExecutorService, ECE)] =
       Resource.make(F.delay {
@@ -199,9 +199,9 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
         (ec, ece)
       }) { case (service, _) => F.delay(service.shutdown()) }
 
-    def loadRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
+    def readRows(implicit async: Async[F], cs: ContextShift[F]): Stream[F, RipeRecord] = for {
       ec <- Stream.resource(executionContext).map { case (_, ec) => ec }
-      rs <- load(ec, cs, async)
+      rs <- read(ec, cs, async)
         .filter(r => Set("ipv4" /*, "ipv6"*/).contains(r.typ))
     } yield rs
   }
@@ -243,7 +243,7 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
         RipeRecord(registry, cc, typ, start, value, date, status, extensions.fold("")(_ + "|" + _))
     }
 
-    protected def load(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
+    protected def read(implicit ec: ECE, cs: ContextShift[F], as: Async[F]): Stream[F, RipeRecord] = {
       val credential = credentials(config.user, config.pass)
       val settings = FtpSettings(config.host, config.port, credential)
       for {
@@ -396,14 +396,14 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
     def sum[F[_], A: Monoid](s: Stream[F, A]): Stream[F, A] = s.foldMonoid
 
-    def load[F[_] : Timer : Async : ContextShift](
+    def read[F[_] : Timer : Async : ContextShift](
       service: String,
       user: String,
       pass: String
     ): Stream[F, Unit] = {
-      val loader = RegistryReader.ftp[F](ftpConfig)
-      log("started loading registry") *> {
-        val rows = loader.loadRows
+      val reader = RegistryReader.ftp[F](ftpConfig)
+      log("started reading registry") *> {
+        val rows = reader.readRows
         count(rows).flatMap(size => log(s"loaded $size records")) *> {
           sum(rows.through(persist(service, user, pass))).flatMap { count =>
             log(s"saved $count records into database")
@@ -422,11 +422,11 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
       }
       _ <- {
         import scala.util.Try
-        val loadAndPersist = load[IO](service, user, pass)
+        val readAndPersist = read[IO](service, user, pass)
         val duration = Try(Duration(delay))
           .map(duration => FiniteDuration(duration.length, duration.unit))
           .getOrElse(1.day)
-        val stream = loadAndPersist ++ Stream.awakeEvery[IO](duration) *> loadAndPersist
+        val stream = readAndPersist ++ Stream.awakeEvery[IO](duration) *> readAndPersist
         stream.drain.attempt.flatMap {
           case Left(throwable) => Stream.eval(IO.delay(println("error: " + throwable)))
           case Right(value) => Stream(value)
