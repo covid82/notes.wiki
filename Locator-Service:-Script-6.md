@@ -340,25 +340,6 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
   }
   ```
 
-* Let's create a very simple `AppRoutes` object:
-  ```scala
-  package org.covid82.registryloader
-
-  import cats.{Applicative, Defer}
-  import org.http4s.HttpRoutes
-  import org.http4s.dsl.Http4sDsl
-
-  object AppRoutes {
-    def monitoringRoute[F[_] : Defer : Applicative]: HttpRoutes[F] = {
-      val dsl = new Http4sDsl[F] {}
-      import dsl._
-      HttpRoutes.of {
-        case GET -> Root / "health" => Ok()
-      }
-    }
-  }
-  ```
-
 * And now let's put everything together:
   ```scala
   package org.covid82.registryloader
