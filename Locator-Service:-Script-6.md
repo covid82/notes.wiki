@@ -427,7 +427,14 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
     DB_USER:        postgres
   ```
 
-* Create file `cronjob.yaml`:
+* Remove unnecessary files:
+  * `charts/registry-loader/templates/deployments.yaml`;
+  * `charts/registry-loader/templates/hpa.yaml`;
+  * `charts/registry-loader/templates/ingress.yaml`;
+  * `charts/registry-loader/templates/ksvc.yaml`;
+  * `charts/registry-loader/templates/service.yaml`;
+
+* Create file `charts/registry-loader/templates/cronjob.yaml`:
   ```yaml
   {{- if .Values.knativeDeploy }}
     {{- else }}
