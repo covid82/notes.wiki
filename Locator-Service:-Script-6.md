@@ -333,10 +333,8 @@ Now let's switch to the workspace and implement an app that would load RIPE regi
 
   import cats.effect.{ExitCode, IO, IOApp, Sync}
   import cats.kernel.Monoid
-  import org.covid82.registryloader.AppRoutes.monitoringRoute
   import org.covid82.registryloader.RegistryWriter.write
   import org.http4s.server.blaze.BlazeServerBuilder
-  import org.http4s.implicits._
   import fs2.Stream._
   import cats.kernel.instances.int.catsKernelStdGroupForInt
 
