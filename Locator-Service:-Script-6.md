@@ -38,7 +38,7 @@ Let's start with installing Postgres into our cluster!
   ```bash
   export POSTGRES_PASSWORD=$(kubectl get secret --namespace persistence postgres-db-postgresql -o jsonpath="{.data.postgresql-password}" | base64 --decode)
   nohup kubectl port-forward --namespace persistence svc/postgres-db-postgresql 5432:5432 &
-  PGPASSWORD="$POSTGRES_PASSWORD" psql --host 127.0.0.1 -U postgres -d postgres -p 5432
+  PGPASSWORD="$POSTGRES_PASSWORD" psql --host localhost --port 5432 --username postgres --dbname=postgres
   ```
 
 * The previous command should open a postres repl. While in repl let's create a new database `CREATE DATABASE registry OWNER postgres;`;
